@@ -1,0 +1,32 @@
+# --- API / web ---
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.7
+pydantic-settings>=2.3
+email-validator>=2.1
+
+# --- persistence ---
+SQLAlchemy>=2.0.30
+alembic>=1.13
+PyMySQL>=1.1
+cryptography>=42
+
+# --- security ---
+bcrypt>=4.1
+PyJWT>=2.8
+
+# --- messaging ---
+paho-mqtt>=2.1
+
+# --- ML (inference + training) ---
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.5
+joblib>=1.4
+scipy>=1.13,<1.17   # newer builds are blocked by Windows Application Control on some machines
+shap>=0.46
+
+# --- simulator / http clients ---
+httpx>=0.27
+python-dotenv>=1.0

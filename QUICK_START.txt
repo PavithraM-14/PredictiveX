@@ -1,0 +1,59 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                                                               ║
+║         PredictiveX - QUICK START INSTRUCTIONS                ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝
+
+⚠️  IMPORTANT: Your system has Application Control blocking DLLs
+    You MUST run as Administrator to bypass this restriction.
+
+═══════════════════════════════════════════════════════════════
+
+🚀 EASIEST WAY TO START:
+
+   1. Right-click on: START_PROJECT_ADMIN.bat
+   2. Select "Run as administrator"
+   3. Click "Yes" on the UAC prompt
+   4. Wait for 4 windows to open
+   5. Open browser: http://localhost:5173
+
+═══════════════════════════════════════════════════════════════
+
+📊 LOGIN CREDENTIALS:
+
+   Username: admin
+   Password: NYgQWJGrsukyldX5zLiU
+
+═══════════════════════════════════════════════════════════════
+
+✨ WHAT YOU'LL SEE:
+
+   • Dashboard with 4 machines (all healthy, green status)
+   • Live sensor readings updating every 2 seconds
+   • After 60 seconds: "Pump #01" starts failing
+   • Risk rises from LOW → MEDIUM → HIGH → CRITICAL
+   • Alert appears with explanation and recommendations
+   • Click alert to see which sensors are problematic
+
+═══════════════════════════════════════════════════════════════
+
+📍 ACCESS POINTS:
+
+   Dashboard:    http://localhost:5173
+   API Docs:     http://localhost:8000/docs
+   Health Check: http://localhost:8000/health
+
+═══════════════════════════════════════════════════════════════
+
+🛑 TO STOP:
+
+   Close all 4 PowerShell windows or press Ctrl+C in each
+
+═══════════════════════════════════════════════════════════════
+
+📖 FOR MORE INFO:
+
+   See: MANUAL_START_GUIDE.md (detailed troubleshooting)
+   See: README.md (full project documentation)
+
+═══════════════════════════════════════════════════════════════

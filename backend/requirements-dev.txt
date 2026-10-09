@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8.0
+# Pure-python MQTT broker so the whole pipeline can be exercised without Docker/Mosquitto.
+amqtt>=0.11

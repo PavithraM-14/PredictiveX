@@ -1,0 +1,12 @@
+.git
+.venv
+**/__pycache__
+**/node_modules
+frontend/dist
+.env
+*.db
+models/*
+data/raw/*
+data/processed/*
+.claude
+.pytest_cache

@@ -1,0 +1,94 @@
+# PredictiveX - full stack.
+#   cp .env.example .env   (then set the secrets)
+#   docker compose up --build                 # MySQL + Mosquitto + API + dashboard
+#   docker compose --profile demo up --build  # ... plus the DEMO sensor simulator
+#
+# Dashboard: http://localhost:8080      API + Swagger: http://localhost:8000/docs
+name: predictivex
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-predictivex}
+      MYSQL_USER: ${MYSQL_USER:-predictivex}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--default-time-zone=+00:00"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  mosquitto:
+    build:
+      context: .
+      dockerfile: docker/mosquitto/Dockerfile
+    restart: unless-stopped
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+    ports:
+      - "1883:1883"     # real IoT devices publish here
+    volumes:
+      - mosquitto_data:/mosquitto/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        WITH_TF: ${WITH_TF:-0}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-predictivex}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-predictivex}
+      MQTT_HOST: mosquitto
+      MODELS_DIR: /app/models
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    volumes:
+      - models:/app/models
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+  # DEMO ONLY: replace with real IoT publishers in production (omit the "demo" profile).
+  simulator:
+    profiles: ["demo"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MQTT_HOST: mosquitto
+      SIM_API_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    entrypoint: []
+    command: ["python", "-m", "simulator.run", "--scenario", "demo", "--demo-delay", "90", "--life-frames", "150"]
+
+volumes:
+  mysql_data:
+  mosquitto_data:
+  models:
