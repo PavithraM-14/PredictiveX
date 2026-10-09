@@ -13,7 +13,7 @@ const NAV = [
   { to: '/sensors', icon: 'bi-broadcast', label: 'Sensors' },
   { to: '/alerts', icon: 'bi-bell', label: 'Alerts', badge: true },
   { to: '/predictions', icon: 'bi-graph-up-arrow', label: 'Predictions' },
-  { to: '/maintenance', icon: 'bi-tools', label: 'Maintenance' },
+  { to: '/maintenance', icon: 'bi-tools', label: 'Work orders' },
   { to: '/reports', icon: 'bi-file-earmark-bar-graph', label: 'Reports' },
   { to: '/users', icon: 'bi-people', label: 'Users', admin: true },
   { to: '/settings', icon: 'bi-gear', label: 'Settings' },

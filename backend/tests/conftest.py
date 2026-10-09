@@ -52,3 +52,19 @@ def engineer_headers(client, admin_headers):
     )
     assert r.status_code in (201, 409), r.text
     return _login(client, "eng1", "Engineer-pass-1")
+
+
+@pytest.fixture(scope="session")
+def engineer_id(client, engineer_headers):
+    return client.get("/auth/me", headers=engineer_headers).json()["user_id"]
+
+
+@pytest.fixture
+def give_work_order(client, admin_headers, engineer_id):
+    """Admin creates an open work order on a machine for the test engineer (gives the engineer access to that machine)."""
+    def _give(machine_id, **extra):
+        r = client.post("/maintenance", headers=admin_headers, json={"machine_id": machine_id, "assigned_to_id": engineer_id,
+                                                                     "description": "test job", **extra})
+        assert r.status_code == 201, r.text
+        return r.json()
+    return _give

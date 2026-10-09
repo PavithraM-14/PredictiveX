@@ -6,6 +6,10 @@ import { useAuth } from './services/auth'
 import Alerts from './pages/Alerts'
 import Dashboard from './pages/Dashboard'
 import Explanation from './pages/Explanation'
+import EngineerAlerts from './pages/engineer/EngineerAlerts'
+import EngineerHome from './pages/engineer/EngineerHome'
+import EngineerMachines from './pages/engineer/EngineerMachines'
+import EngineerWorkOrders from './pages/engineer/EngineerWorkOrders'
 import Login from './pages/Login'
 import MachineDetail from './pages/MachineDetail'
 import Machines from './pages/Machines'
@@ -42,13 +46,13 @@ export default function App() {
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
       <Route element={<Protected><RoleShell /></Protected>}>
-        <Route index element={<Dashboard />} />
-        <Route path="machines" element={<Machines />} />
+        <Route index element={isAdmin ? <Dashboard /> : <EngineerHome />} />
+        <Route path="machines" element={isAdmin ? <Machines /> : <EngineerMachines />} />
         <Route path="machines/:id" element={<MachineDetail />} />
         <Route path="machines/:id/explanation" element={<Explanation />} />
-        <Route path="alerts" element={<Alerts />} />
+        <Route path="alerts" element={isAdmin ? <Alerts /> : <EngineerAlerts />} />
         <Route path="alerts/:alertId" element={<Explanation />} />
-        <Route path="maintenance" element={<Maintenance />} />
+        <Route path="maintenance" element={isAdmin ? <Maintenance /> : <EngineerWorkOrders />} />
         {isAdmin && <Route path="sensors" element={<Sensors />} />}
         {isAdmin && <Route path="predictions" element={<Predictions />} />}
         {isAdmin && <Route path="reports" element={<Reports />} />}

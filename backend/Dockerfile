@@ -15,11 +15,19 @@ RUN pip install -r backend/requirements.txt
 ARG WITH_TF=0
 RUN if [ "$WITH_TF" = "1" ]; then pip install "tensorflow-cpu>=2.16,<2.21"; fi
 
-COPY backend/ backend/
 COPY ml/ ml/
+# Train the models while building (cached until ml/ changes), so a container starts instantly instead of training for
+# 1-2 minutes on first start - needed on hosts like Render whose health check would otherwise time out.
+# Docker Compose's empty `models` volume is initialised from this directory.
+ARG BAKE_MODELS=1
+RUN mkdir -p /app/models /app/data \
+    && if [ "$BAKE_MODELS" = "1" ]; then python -m ml.training.train_anomaly_model --models-dir /app/models \
+        && python -m ml.training.train_rul_model --models-dir /app/models; fi
+
+COPY backend/ backend/
 COPY database/ database/
 COPY docker/backend-entrypoint.sh /usr/local/bin/backend-entrypoint.sh
-RUN chmod +x /usr/local/bin/backend-entrypoint.sh && mkdir -p /app/models /app/data \
+RUN chmod +x /usr/local/bin/backend-entrypoint.sh \
     && useradd --system --uid 10001 predictivex && chown -R predictivex /app
 USER predictivex
 

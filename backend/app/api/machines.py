@@ -8,14 +8,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import SENSOR_DEFAULTS, Machine, Notification, Sensor, User
-from ..schemas.machine import MachineAssign, MachineCreate, MachineOut, MachineUpdate, SensorOut
-from ..schemas.notification import NotificationOut
+from ..models import SENSOR_DEFAULTS, Machine, Sensor, User
+from ..schemas.machine import MachineCreate, MachineOut, MachineUpdate, SensorOut
 from ..services import live_state
 from ..services.sensor_cache import sensor_cache
 from ..services.summary import enrich_machines
-from ..websocket.manager import manager
-from .deps import check_machine_access, get_current_user, require_admin
+from .deps import check_machine_access, engineer_machine_ids, get_current_user, require_admin
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/machines", tags=["machines"])
@@ -32,7 +30,7 @@ def get_machine_or_404(db: Session, machine_id: int) -> Machine:
 def list_machines(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     q = select(Machine).order_by(Machine.machine_id)
     if user.role == "engineer":
-        q = q.where(Machine.assigned_engineer_id == user.user_id)
+        q = q.where(Machine.machine_id.in_(engineer_machine_ids(db, user)))
     machines = db.scalars(q).all()
     return enrich_machines(db, list(machines))
 
@@ -59,7 +57,7 @@ def create_machine(body: MachineCreate, db: Session = Depends(get_db), _: User =
 @router.get("/{machine_id}", response_model=MachineOut)
 def get_machine(machine_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     machine = get_machine_or_404(db, machine_id)
-    check_machine_access(machine, user)
+    check_machine_access(db, machine, user)
     return enrich_machines(db, [machine])[0]
 
 
@@ -92,28 +90,5 @@ def delete_machine(machine_id: int, db: Session = Depends(get_db), _: User = Dep
 @router.get("/{machine_id}/sensors", response_model=list[SensorOut])
 def machine_sensors(machine_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     machine = get_machine_or_404(db, machine_id)
-    check_machine_access(machine, user)
+    check_machine_access(db, machine, user)
     return db.scalars(select(Sensor).where(Sensor.machine_id == machine_id).order_by(Sensor.sensor_id)).all()
-
-
-@router.post("/{machine_id}/assign", response_model=MachineOut)
-def assign_machine(machine_id: int, body: MachineAssign, db: Session = Depends(get_db), _: User = Depends(require_admin)):
-    """Admin-only: assign (or clear) the engineer responsible for this machine's maintenance."""
-    machine = get_machine_or_404(db, machine_id)
-    engineer = None
-    if body.engineer_id is not None:
-        engineer = db.get(User, body.engineer_id)
-        if not engineer or engineer.role != "engineer" or not engineer.is_active:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "engineer_id must reference an active engineer")
-    machine.assigned_engineer_id = body.engineer_id
-    db.commit()
-    if engineer is not None:
-        note = Notification(user_id=engineer.user_id, machine_id=machine.machine_id, type="assignment",
-                            message=f"{machine.machine_name} was assigned to you for maintenance.")
-        db.add(note)
-        db.commit()
-        db.refresh(note)
-        out = NotificationOut.model_validate(note)
-        out.machine_name = machine.machine_name
-        manager.publish_to_user(engineer.user_id, {"type": "notification", "notification": out.model_dump(mode="json")})
-    return enrich_machines(db, [machine])[0]

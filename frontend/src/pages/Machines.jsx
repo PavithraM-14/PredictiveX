@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import WorkOrderModal from '../components/WorkOrderModal'
 import { Card, Empty, ErrorBox, Field, Modal, PageHeader, RiskBadge, Spinner } from '../components/ui'
 import { mergeMachine } from '../hooks/useMachineData'
 import { useApi } from '../hooks/useApi'
@@ -7,33 +8,6 @@ import { useLive } from '../hooks/useLive'
 import { api } from '../services/api'
 import { useAuth } from '../services/auth'
 import { SENSOR_ORDER, SENSORS, timeAgo } from '../services/format'
-
-function AssignForm({ machine, engineers, onClose, onSaved }) {
-  const [engineerId, setEngineerId] = useState(machine.assigned_engineer_id || '')
-  const [err, setErr] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const save = async () => {
-    setBusy(true); setErr('')
-    try {
-      await api(`/machines/${machine.machine_id}/assign`, { method: 'POST', body: { engineer_id: engineerId ? Number(engineerId) : null } })
-      onSaved(); onClose()
-    } catch (e) { setErr(e.message) } finally { setBusy(false) }
-  }
-
-  return (
-    <Modal title={`Assign ${machine.machine_name}`} onClose={onClose}
-      footer={<><button className="btn btn-light" onClick={onClose}>Cancel</button><button className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button></>}>
-      <Field label="Engineer responsible for maintenance" hint="The engineer will be notified and will see this machine on their dashboard until the maintenance is completed.">
-        <select className="form-select" value={engineerId} onChange={(e) => setEngineerId(e.target.value)}>
-          <option value="">Unassigned</option>
-          {engineers.map((u) => <option key={u.user_id} value={u.user_id}>{u.full_name || u.username}</option>)}
-        </select>
-      </Field>
-      {err && <div className="alert alert-danger py-2 small mt-3 mb-0">{err}</div>}
-    </Modal>
-  )
-}
 
 function MachineForm({ machine, onClose, onSaved }) {
   const editing = !!machine
@@ -88,12 +62,10 @@ export default function Machines() {
   const live = useLive()
   const { isAdmin } = useAuth()
   const list = useApi(() => api('/machines'), [])
-  const engineers = useApi(() => (isAdmin ? api('/users') : Promise.resolve([])), [isAdmin])
   const [edit, setEdit] = useState(undefined) // undefined = closed, null = new, object = editing
-  const [assign, setAssign] = useState(null)
+  const [wo, setWo] = useState(null)
   const [err, setErr] = useState('')
   const rows = useMemo(() => (list.data || []).map((m) => mergeMachine(m, live)), [list.data, live.predictions, live.latest, live.now])
-  const activeEngineers = (engineers.data || []).filter((u) => u.role === 'engineer' && u.is_active)
 
   const remove = async (m) => {
     if (!window.confirm(`Delete ${m.machine_name}? All of its sensors, readings, predictions, alerts and maintenance history will be removed.`)) return
@@ -112,7 +84,7 @@ export default function Machines() {
         ) : (
           <div className="table-responsive">
             <table className="table px-table">
-              <thead><tr><th>Name</th><th>Type</th><th>Location</th><th>Installed</th><th>Sensors</th><th>Status</th><th>Risk</th><th>Last reading</th>{isAdmin && <th>Assigned to</th>}{isAdmin && <th />}</tr></thead>
+              <thead><tr><th>Name</th><th>Type</th><th>Location</th><th>Installed</th><th>Sensors</th><th>Status</th><th>Risk</th><th>Last reading</th>{isAdmin && <th>Work in progress</th>}{isAdmin && <th />}</tr></thead>
               <tbody>
                 {rows.map((m) => (
                   <tr key={m.machine_id}>
@@ -124,14 +96,14 @@ export default function Machines() {
                     <td className="small text-muted">{timeAgo(m.lastTs, live.now)}</td>
                     {isAdmin && (
                       <td className="small">
-                        {m.assigned_engineer_name
-                          ? <span><i className="bi bi-person-check-fill text-success me-1" />{m.assigned_engineer_name}</span>
-                          : <span className="text-muted">Unassigned</span>}
+                        {m.active_work_orders
+                          ? <span><i className="bi bi-clipboard-check text-success me-1" />{m.active_work_orders} open{m.assigned_engineer_name ? ` · ${m.assigned_engineer_name}` : ' · unassigned'}</span>
+                          : <span className="text-muted">None</span>}
                       </td>
                     )}
                     {isAdmin && (
                       <td className="text-end text-nowrap">
-                        <button className="btn btn-sm btn-outline-primary me-1" onClick={() => setAssign(m)} aria-label={`Assign ${m.machine_name}`}><i className="bi bi-person-gear" /></button>
+                        <button className="btn btn-sm btn-outline-primary me-1" onClick={() => setWo(m)} aria-label={`Create work order for ${m.machine_name}`} title="Create work order"><i className="bi bi-clipboard-plus" /></button>
                         <button className="btn btn-sm btn-outline-secondary me-1" onClick={() => setEdit(m)} aria-label={`Edit ${m.machine_name}`}><i className="bi bi-pencil" /></button>
                         <button className="btn btn-sm btn-outline-danger" onClick={() => remove(m)} aria-label={`Delete ${m.machine_name}`}><i className="bi bi-trash" /></button>
                       </td>
@@ -144,7 +116,7 @@ export default function Machines() {
         )}
       </Card>
       {edit !== undefined && <MachineForm machine={edit} onClose={() => setEdit(undefined)} onSaved={list.reload} />}
-      {assign && <AssignForm machine={assign} engineers={activeEngineers} onClose={() => setAssign(null)} onSaved={list.reload} />}
+      {wo && <WorkOrderModal machines={list.data || []} machineId={wo.machine_id} onClose={() => setWo(null)} onSaved={list.reload} />}
     </>
   )
 }

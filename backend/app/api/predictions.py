@@ -12,7 +12,7 @@ from ..models import Alert, Machine, Prediction, User
 from ..schemas.prediction import AlertOut, PredictionOut
 from ..services.alerts import alert_to_out
 from ml.config import RUL_CAP_FRAMES
-from .deps import check_machine_access, get_current_user
+from .deps import check_machine_access, engineer_machine_ids, get_current_user
 from .machines import get_machine_or_404
 
 router = APIRouter(tags=["predictions"])
@@ -33,7 +33,7 @@ def latest_prediction(db: Session, machine_id: int) -> Prediction | None:
 
 @router.get("/machines/{machine_id}/prediction", response_model=PredictionOut)
 def machine_prediction(machine_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    check_machine_access(get_machine_or_404(db, machine_id), user)
+    check_machine_access(db, get_machine_or_404(db, machine_id), user)
     p = latest_prediction(db, machine_id)
     if not p:
         raise HTTPException(404, "No prediction yet for this machine (waiting for sensor data / models)")
@@ -43,7 +43,7 @@ def machine_prediction(machine_id: int, db: Session = Depends(get_db), user: Use
 @router.get("/machines/{machine_id}/rul")
 def machine_rul(machine_id: int, history: int = Query(60, ge=1, le=500),
                 db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    check_machine_access(get_machine_or_404(db, machine_id), user)
+    check_machine_access(db, get_machine_or_404(db, machine_id), user)
     rows = db.scalars(select(Prediction).where(Prediction.machine_id == machine_id, Prediction.rul_hours.is_not(None))
                       .order_by(Prediction.prediction_id.desc()).limit(history)).all()
     if not rows:
@@ -63,7 +63,7 @@ def machine_rul(machine_id: int, history: int = Query(60, ge=1, le=500),
 def machine_explanation(machine_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     """Explanation of the machine's current state: risk, RUL, SHAP contributing factors, recommendation."""
     machine = get_machine_or_404(db, machine_id)
-    check_machine_access(machine, user)
+    check_machine_access(db, machine, user)
     p = latest_prediction(db, machine_id)
     if not p:
         raise HTTPException(404, "No prediction yet for this machine")
@@ -82,7 +82,7 @@ def alert_explanation(alert_id: int, db: Session = Depends(get_db), user: User =
     if not alert:
         raise HTTPException(404, "Alert not found")
     machine = db.get(Machine, alert.machine_id)
-    check_machine_access(machine, user)
+    check_machine_access(db, machine, user)
     pred = None
     if alert.prediction_id:
         pred = db.scalars(select(Prediction).options(selectinload(Prediction.factors))
@@ -97,7 +97,7 @@ def alert_explanation(alert_id: int, db: Session = Depends(get_db), user: User =
 @router.get("/machines/{machine_id}/predictions", response_model=list[PredictionOut])
 def machine_predictions(machine_id: int, limit: int = Query(100, ge=1, le=1000), db: Session = Depends(get_db),
                         user: User = Depends(get_current_user)):
-    check_machine_access(get_machine_or_404(db, machine_id), user)
+    check_machine_access(db, get_machine_or_404(db, machine_id), user)
     return db.scalars(select(Prediction).options(selectinload(Prediction.factors))
                       .where(Prediction.machine_id == machine_id).order_by(Prediction.prediction_id.desc()).limit(limit)).all()
 
@@ -109,7 +109,7 @@ def list_predictions(machine_id: int | None = None, risk_level: str | None = Non
                      db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     q = select(Prediction).options(selectinload(Prediction.factors))
     if user.role == "engineer":
-        assigned = [mid for (mid,) in db.execute(select(Machine.machine_id).where(Machine.assigned_engineer_id == user.user_id)).all()]
+        assigned = engineer_machine_ids(db, user)
         if machine_id is not None and machine_id not in assigned:
             return []
         q = q.where(Prediction.machine_id.in_(assigned))

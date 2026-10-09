@@ -88,6 +88,26 @@ services:
     entrypoint: []
     command: ["python", "-m", "simulator.run", "--scenario", "demo", "--demo-delay", "90", "--life-frames", "150"]
 
+  # REAL recorded data (MetroPT-3 compressor) published over MQTT like a field device:
+  #   place the CSV in data/raw/MetroPT3/ then   docker compose --profile replay up replay
+  replay:
+    profiles: ["replay"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: "no"
+    env_file: .env
+    environment:
+      MQTT_HOST: mosquitto
+      SIM_API_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./data/raw/MetroPT3:/data:ro
+    entrypoint: []
+    command: ["python", "-m", "simulator.replay", "--csv", "/data/MetroPT3(AirCompressor).csv"]
+
 volumes:
   mysql_data:
   mosquitto_data:

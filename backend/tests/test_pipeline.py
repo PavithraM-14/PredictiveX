@@ -100,7 +100,7 @@ def test_degradation_raises_risk_lowers_rul_explains_and_alerts(client, rig, adm
     assert client.get(f"/machines/{mid}/rul", headers=admin_headers).json()["horizon_hours"] > 0
 
 
-def test_acknowledge_and_schedule_maintenance_flow(client, rig, admin_headers, engineer_headers):
+def test_acknowledge_and_work_order_flow(client, rig, admin_headers, engineer_headers, engineer_id):
     mid, events, svc = rig
     gen = MachineSignalGenerator(np.random.default_rng(13), fault_type="overheat")
     t0 = datetime.now(timezone.utc) - timedelta(minutes=15)
@@ -108,24 +108,43 @@ def test_acknowledge_and_schedule_maintenance_flow(client, rig, admin_headers, e
     gen.start_degradation(life_frames=100)
     feed(svc, mid, gen, 110, t0, k)
 
-    alerts = client.get(f"/machines/{mid}/alerts?acknowledged=false", headers=engineer_headers).json()
+    # without a work order the engineer has no access to the machine's alerts
+    assert client.get(f"/machines/{mid}/alerts", headers=engineer_headers).status_code == 403
+    alerts = client.get(f"/machines/{mid}/alerts?acknowledged=false", headers=admin_headers).json()
     assert alerts
     a = alerts[0]
-    ack = client.post(f"/alerts/{a['alert_id']}/acknowledge", headers=engineer_headers)
-    assert ack.status_code == 200 and ack.json()["acknowledged"] and ack.json()["acknowledged_by"] is not None
 
-    m = client.post("/maintenance", headers=engineer_headers, json={
-        "machine_id": mid, "action_type": "inspection", "description": "Inspect cooling loop",
-        "scheduled_for": (datetime.now(timezone.utc) + timedelta(hours=6)).isoformat(), "alert_id": a["alert_id"]})
-    assert m.status_code == 201 and m.json()["user_name"]
-    hist = client.get(f"/maintenance/history?machine_id={mid}", headers=engineer_headers).json()
-    assert len(hist) == 1 and hist[0]["status"] == "scheduled"
+    # only the administrator creates work orders; engineers cannot
+    body = {"machine_id": mid, "action_type": "inspection", "description": "Inspect cooling loop", "priority": "HIGH",
+            "scheduled_for": (datetime.now(timezone.utc) + timedelta(hours=6)).isoformat(), "alert_id": a["alert_id"],
+            "assigned_to_id": engineer_id}
+    assert client.post("/maintenance", headers=engineer_headers, json=body).status_code == 403
+    m = client.post("/maintenance", headers=admin_headers, json=body)
+    assert m.status_code == 201 and m.json()["user_name"] and m.json()["assigned_to_id"] == engineer_id and m.json()["priority"] == "HIGH"
+    log_id = m.json()["log_id"]
+    assert client.get(f"/alerts/{a['alert_id']}", headers=admin_headers).json()["acknowledged"]  # linked alert acknowledged
 
-    # completing it returns the machine to service and resets the pipeline state
-    done = client.put(f"/maintenance/{m.json()['log_id']}", headers=engineer_headers, json={"status": "completed"})
-    assert done.status_code == 200 and done.json()["completed_at"]
+    # the engineer now sees the machine and exactly this work order
+    assert client.get(f"/machines/{mid}", headers=engineer_headers).status_code == 200
+    hist = client.get("/maintenance/history", headers=engineer_headers).json()
+    assert [h["log_id"] for h in hist] == [log_id] and hist[0]["status"] == "scheduled"
 
-    rep = client.get(f"/reports?machine_id={mid}", headers=engineer_headers).json()
+    # engineer: can start, cannot edit other fields, cannot skip straight to cancelled
+    assert client.put(f"/maintenance/{log_id}", headers=engineer_headers, json={"priority": "LOW"}).status_code == 403
+    assert client.put(f"/maintenance/{log_id}", headers=engineer_headers, json={"status": "cancelled"}).status_code == 409
+    started = client.put(f"/maintenance/{log_id}", headers=engineer_headers, json={"status": "in_progress"})
+    assert started.status_code == 200 and started.json()["started_at"]
+    assert client.get(f"/machines/{mid}", headers=admin_headers).json()["status"] == "maintenance"
+
+    # completing it returns the machine to service, resets the pipeline state and ends the engineer's access
+    done = client.put(f"/maintenance/{log_id}", headers=engineer_headers, json={"status": "completed", "completion_notes": "Replaced coolant pump"})
+    assert done.status_code == 200 and done.json()["completed_at"] and done.json()["completion_notes"] == "Replaced coolant pump"
+    assert client.get(f"/machines/{mid}", headers=admin_headers).json()["status"] == "active"
+    assert client.get(f"/machines/{mid}", headers=engineer_headers).status_code == 403
+    assert client.get("/maintenance/history", headers=engineer_headers).json()[0]["status"] == "completed"  # history kept
+
+    rep = client.get(f"/reports?machine_id={mid}", headers=admin_headers).json()
     assert rep["summary"]["maintenance_actions"] == 1 and rep["summary"]["alerts"] >= 1
-    csv = client.get(f"/reports/export?kind=maintenance&machine_id={mid}", headers=engineer_headers)
+    csv = client.get(f"/reports/export?kind=maintenance&machine_id={mid}", headers=admin_headers)
     assert csv.status_code == 200 and "Inspect cooling loop" in csv.text
+    assert client.get("/reports", headers=engineer_headers).status_code == 403

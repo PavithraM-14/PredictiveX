@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { FactorBars } from '../components/health'
-import MaintenanceModal from '../components/MaintenanceModal'
+import WorkOrderModal from '../components/WorkOrderModal'
 import { Card, Empty, ErrorBox, PageHeader, RiskBadge, SeverityBadge, Spinner } from '../components/ui'
 import { useApi } from '../hooks/useApi'
 import { useLive } from '../hooks/useLive'
 import { api } from '../services/api'
+import { useAuth } from '../services/auth'
 import { fmtNum, fmtRul, fmtTime } from '../services/format'
 import { normalizePrediction } from '../services/normalize'
 
@@ -18,6 +19,7 @@ import { normalizePrediction } from '../services/normalize'
 export default function Explanation() {
   const { alertId, id } = useParams()
   const live = useLive()
+  const { isAdmin } = useAuth()
   const nav = useNavigate()
   const machines = useApi(() => api('/machines'), [])
   const data = useApi(
@@ -113,10 +115,17 @@ export default function Explanation() {
               )}
             </Card>
           )}
-          <Card title="Next step" icon="bi-calendar-check">
-            <p className="small text-muted">Schedule the recommended maintenance. It is stored with this prediction and appears in reports.</p>
-            <button className="btn btn-outline-primary w-100" onClick={() => setSchedule(true)}><i className="bi bi-tools me-1" />Schedule maintenance</button>
-          </Card>
+          {isAdmin ? (
+            <Card title="Next step" icon="bi-calendar-check">
+              <p className="small text-muted">Create a work order for the recommended maintenance and assign an engineer. It is stored with this prediction and appears in reports.</p>
+              <button className="btn btn-outline-primary w-100" onClick={() => setSchedule(true)}><i className="bi bi-clipboard-plus me-1" />Create work order</button>
+            </Card>
+          ) : (
+            <Card title="Your work" icon="bi-clipboard-check">
+              <p className="small text-muted mb-2">Start and complete the work order for this machine from your Work orders tab.</p>
+              <Link to="/maintenance" className="btn btn-outline-primary w-100"><i className="bi bi-clipboard-check me-1" />Open my work orders</Link>
+            </Card>
+          )}
           <Card title="Model signals" icon="bi-cpu">
             <dl className="row small mb-0">
               <dt className="col-7 fw-normal text-muted">Anomaly score</dt><dd className="col-5 text-end fw-semibold">{fmtNum(pred.anomaly_score)}</dd>
@@ -131,8 +140,8 @@ export default function Explanation() {
         </div>
       </div>
 
-      {schedule && machines.data && (
-        <MaintenanceModal machines={machines.data} machineId={machineId} alert={alert && !alert.acknowledged ? alert : alert}
+      {isAdmin && schedule && machines.data && (
+        <WorkOrderModal machines={machines.data} machineId={machineId} alert={alert && !alert.acknowledged ? alert : alert}
           suggestion={{ text: pred.recommended_action, type: level === 'CRITICAL' ? 'repair' : 'inspection' }}
           onClose={() => setSchedule(false)} onSaved={() => { data.reload(); nav('/maintenance') }} />
       )}

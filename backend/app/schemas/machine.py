@@ -85,9 +85,7 @@ class MachineOut(MachineBase):
     rul_at_cap: bool | None = None
     anomaly_severity: str | None = None
     open_alerts: int = 0
+    # derived from the machine's open work orders (scheduled / in progress)
     assigned_engineer_id: int | None = None
     assigned_engineer_name: str | None = None
-
-
-class MachineAssign(BaseModel):
-    engineer_id: int | None = Field(default=None, description="null clears the assignment")
+    active_work_orders: int = 0

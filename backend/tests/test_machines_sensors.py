@@ -1,4 +1,4 @@
-def test_machine_crud_lifecycle(client, admin_headers, engineer_headers):
+def test_machine_crud_lifecycle(client, admin_headers, engineer_headers, give_work_order):
     payload = {"machine_name": "T-Pump A", "machine_type": "Pump", "location": "Lab", "installation_date": "2024-01-15",
                "sensor_types": ["temperature", "vibration"]}
     r = client.post("/machines", headers=admin_headers, json=payload)
@@ -9,7 +9,10 @@ def test_machine_crud_lifecycle(client, admin_headers, engineer_headers):
 
     assert client.post("/machines", headers=admin_headers, json=payload).status_code == 409  # unique name
 
-    # engineers can read, but not write
+    # an engineer sees a machine only while they have an open work order on it, and can never write
+    assert client.get(f"/machines/{mid}", headers=engineer_headers).status_code == 403
+    assert all(x["machine_id"] != mid for x in client.get("/machines", headers=engineer_headers).json())
+    give_work_order(mid)
     assert client.get(f"/machines/{mid}", headers=engineer_headers).status_code == 200
     assert client.post("/machines", headers=engineer_headers, json={**payload, "machine_name": "X"}).status_code == 403
     assert client.delete(f"/machines/{mid}", headers=engineer_headers).status_code == 403
@@ -30,7 +33,7 @@ def test_machine_validation(client, admin_headers):
     assert r.status_code == 422
 
 
-def test_sensor_crud_and_one_to_many(client, admin_headers, engineer_headers):
+def test_sensor_crud_and_one_to_many(client, admin_headers, engineer_headers, give_work_order):
     mid = client.post("/machines", headers=admin_headers, json={"machine_name": "T-Motor B", "machine_type": "Motor"}).json()["machine_id"]
 
     r = client.post("/sensors", headers=admin_headers, json={"machine_id": mid, "sensor_type": "vibration"})
@@ -42,6 +45,7 @@ def test_sensor_crud_and_one_to_many(client, admin_headers, engineer_headers):
     assert client.post("/sensors", headers=admin_headers, json={"machine_id": mid, "sensor_type": "vibration"}).status_code == 409
     # a different type is fine -> one machine, many sensors
     assert client.post("/sensors", headers=admin_headers, json={"machine_id": mid, "sensor_type": "pressure", "normal_min": 1, "normal_max": 6}).status_code == 201
+    give_work_order(mid)
     assert len(client.get(f"/machines/{mid}/sensors", headers=engineer_headers).json()) == 2
 
     # validation

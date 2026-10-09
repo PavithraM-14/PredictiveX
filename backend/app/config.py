@@ -61,6 +61,11 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _finalise(self) -> "Settings":
+        # hosted databases hand out postgres:// or postgresql:// URLs; SQLAlchemy needs the driver named
+        for prefix in ("postgres://", "postgresql://"):
+            if self.database_url.startswith(prefix):
+                self.database_url = "postgresql+psycopg://" + self.database_url[len(prefix):]
+
         if not self.jwt_secret:
             # Ephemeral secret: fine for local dev, but tokens die on restart.
             self.jwt_secret = secrets.token_urlsafe(48)

@@ -1,4 +1,4 @@
-"""SQLAlchemy engine/session setup (works for MySQL and SQLite)."""
+"""SQLAlchemy engine/session setup (MySQL, PostgreSQL and SQLite)."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -51,7 +51,7 @@ def _make_engine(url: str):
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
     else:
-        kwargs.update(pool_size=10, max_overflow=20, pool_recycle=1800)
+        kwargs.update(pool_size=5, max_overflow=10, pool_recycle=1800)  # small managed databases allow few connections
     eng = create_engine(url, **kwargs)
     if url.startswith("sqlite"):
 

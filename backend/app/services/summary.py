@@ -6,7 +6,7 @@ from typing import Iterable
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..models import Alert, Machine, Prediction, Sensor, User
+from ..models import Alert, Machine, MaintenanceLog, Prediction, Sensor, User
 from ..schemas.machine import MachineOut
 from . import live_state
 
@@ -34,10 +34,22 @@ def enrich_machines(db: Session, machines: list[Machine]) -> list[MachineOut]:
         ).all()
     )
     preds = latest_predictions(db, ids)
-    eng_ids = {m.assigned_engineer_id for m in machines if m.assigned_engineer_id}
+    # open work orders per machine: who is on it (newest first) and how many there are
+    wo_rows = db.execute(
+        select(MaintenanceLog.machine_id, MaintenanceLog.assigned_to_id, MaintenanceLog.log_id)
+        .where(MaintenanceLog.machine_id.in_(ids), MaintenanceLog.status.in_(("scheduled", "in_progress")))
+        .order_by(MaintenanceLog.log_id.desc())
+    ).all()
+    wo_count: dict[int, int] = {}
+    wo_engineer: dict[int, int] = {}
+    for mid, eng, _ in wo_rows:
+        wo_count[mid] = wo_count.get(mid, 0) + 1
+        if eng and mid not in wo_engineer:
+            wo_engineer[mid] = eng
     eng_names = {}
-    if eng_ids:
-        eng_names = {u.user_id: (u.full_name or u.username) for u in db.scalars(select(User).where(User.user_id.in_(eng_ids))).all()}
+    if wo_engineer:
+        eng_names = {u.user_id: (u.full_name or u.username)
+                     for u in db.scalars(select(User).where(User.user_id.in_(set(wo_engineer.values())))).all()}
     out: list[MachineOut] = []
     for m in machines:
         item = MachineOut.model_validate(m)
@@ -45,7 +57,9 @@ def enrich_machines(db: Session, machines: list[Machine]) -> list[MachineOut]:
         item.open_alerts = open_alerts.get(m.machine_id, 0)
         item.online = live_state.is_online(m.machine_id)
         item.last_reading_at = live_state.last_seen(m.machine_id)
-        item.assigned_engineer_name = eng_names.get(m.assigned_engineer_id)
+        item.active_work_orders = wo_count.get(m.machine_id, 0)
+        item.assigned_engineer_id = wo_engineer.get(m.machine_id)
+        item.assigned_engineer_name = eng_names.get(item.assigned_engineer_id)
         p = preds.get(m.machine_id)
         if p:
             item.risk_level, item.risk_score = p.risk_level, p.risk_score

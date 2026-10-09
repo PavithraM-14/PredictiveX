@@ -30,8 +30,10 @@ recommendations all come from the database or from model inference.
 | Part | Status |
 |---|---|
 | Sensor data | **Simulated** by `backend/simulator` (demo only). It publishes over MQTT exactly like a device would, so real sensors can replace it with **no change** to the backend, models or dashboard (see [Real IoT devices](#real-iot-devices)). |
-| Models | Really trained (scikit-learn, optional Keras GRU) and really evaluated — but on **synthetic run-to-failure data** produced by the same generator as the simulator. The metrics measure held-out *simulated* machines and are **not evidence of accuracy on real equipment**. See [docs/MODELS.md](docs/MODELS.md). |
-| Public dataset | A NASA C-MAPSS benchmark script is included (`ml/training/train_rul_cmapss.py`) but the dataset has **not** been downloaded/run in this repository yet. |
+| Models | Really trained (scikit-learn, optional Keras GRU) and really evaluated — but on **synthetic run-to-failure data** produced by the same generator as the simulator. The metrics in the table below measure held-out *simulated* machines and are **not evidence of accuracy on real equipment**. See [docs/MODELS.md](docs/MODELS.md). |
+| Public / real-data benchmarks | **Run and reported** (see [Independent benchmarks](#independent-benchmarks-public-and-real-data)): the RUL method on NASA C-MAPSS (FD001–FD004) and anomaly detection on real MetroPT-3 compressor data against its documented failures. These use separate models; the live pipeline's default models are still the simulation-trained ones. |
+| Real data in the live pipeline | `simulator.replay` publishes recorded MetroPT-3 readings over MQTT exactly like a device (`docker compose --profile replay up replay`). Its live risk/RUL scores come from the default (simulation-trained) models, so treat them as an ingestion demo, not as validated predictions. |
+| Cost / ROI | Reports → *Downtime & cost impact* separates **measured** figures (alert-to-action times, warning lead time) from a **money estimate computed from assumptions you enter**. It is not a measured saving; nothing in this repository measures the 15–40 % downtime figures quoted for the industry. Only a pilot on a real plant can. |
 | Time scale | The demo compresses time: 1 frame (2 s wall-clock) = 0.5 h of machine operation (`FRAME_SECONDS`, `HOURS_PER_FRAME`). RUL is reported in operating hours. |
 | MySQL | Used by `docker-compose`. Development/tests here ran on SQLite through the same SQLAlchemy models; the migration was rendered for MySQL offline (`alembic upgrade head --sql`) but not executed against a live MySQL server in the author's environment. |
 
@@ -109,8 +111,8 @@ data should be **retrained/validated on real run-to-failure or labelled data** b
 
 | Role | Access |
 |---|---|
-| **System Administrator** | everything: users, machines, sensors (normal ranges), thresholds, simulator control, model analytics |
-| **Maintenance Engineer** | dashboard, machines & sensors (read), readings, alerts (acknowledge), predictions/RUL, explanations, maintenance actions, reports |
+| **System Administrator** | everything: users, machines, sensors (normal ranges), thresholds, simulator control, model analytics, reports incl. cost/ROI, and **work orders** (create, prioritise, set a due date, assign / reassign an engineer, optionally straight from an alert) |
+| **Maintenance Engineer** | a separate mobile-first app: **Home** (today's work, machines they are on, open alerts), **Work orders** (start, then complete with notes), **Machines**, **Alerts** (acknowledge). They see only machines, alerts and jobs from work orders assigned to them, get a live notification when one is assigned, and cannot create work orders. Completing a job ends their access to that machine; the job stays in their history |
 
 ## API
 
@@ -134,6 +136,44 @@ machines; regenerate by retraining):
 | RUL GRU (optional) | MAE / RMSE | 10.4 / 21.3 frames |
 | Baseline "always predict the cap" | MAE / RMSE | 43.4 frames / — |
 
+### Independent benchmarks (public and real data)
+
+Reproduce inside Docker (the datasets go in `data/raw/`, git-ignored): C-MAPSS from the NASA Prognostics Data Repository,
+MetroPT-3 from the UCI repository (CC BY 4.0).
+
+```bash
+python -m ml.training.train_rul_cmapss --subset FD001            # also FD002, FD003, FD004
+python -m ml.training.train_anomaly_metropt3
+```
+
+**NASA C-MAPSS (RUL, official test engines; lower is better).** Same windowed-feature random forest as the live pipeline.
+"Capped truth" limits the reference RUL to 125 cycles (lenient); the uncapped column is how most papers report it.
+
+| Subset | RMSE (uncapped truth) | RMSE (capped truth) | MAE (uncapped truth) | NASA score |
+|---|---|---|---|---|
+| FD001 (1 condition) | 13.66 | 12.40 | 10.67 | 265 |
+| FD002 (6 conditions) | 29.95 | 17.54 | 21.05 | 13 394 |
+| FD003 (1 condition) | 14.95 | 13.28 | 11.10 | 409 |
+| FD004 (6 conditions) | 30.52 | 19.03 | 22.84 | 8 993 |
+
+The six-condition subsets (FD002/FD004) are clearly worse: the method does not normalise sensors per operating condition,
+which is the standard fix and has not been added here.
+
+**MetroPT-3 (real metro-train compressor, anomaly detection).** Trained only on data before the first documented failure;
+alarm threshold taken from the training data; 4 documented air-leak failures (company reports, as published with the dataset)
+used as labels; 12 h around each failure excluded from scoring; an alarm needs 3 consecutive flagged 10-minute windows.
+
+| Model | ROC-AUC | Precision | Recall | F1 | Failures detected | False alarms / day |
+|---|---|---|---|---|---|---|
+| Isolation Forest | 0.975 | 0.373 | 0.796 | 0.508 | 4 / 4 | 0.09 |
+| Baseline: control chart (max abs z-score) | 0.791 | 0.005 | 0.032 | 0.009 | 2 / 4 | 0.91 |
+
+What this does **not** show: the Isolation Forest raised its first alarm 10–40 minutes **after** each documented failure
+began, so this result demonstrates fast detection of a real fault, not early warning. Precision is modest: 670 windows
+labelled healthy were flagged against 398 correctly flagged failure windows (102 missed). Some of those may be real abnormal
+behaviour that the four documented periods do not label, but that was not checked. Only four failure events exist, so the
+event-level numbers carry wide uncertainty. No remaining-useful-life result on real equipment has been produced.
+
 ## Tests
 
 ```bash
@@ -156,6 +196,34 @@ database/        alembic.ini + migrations/
 docker/          entrypoint + Mosquitto image        docker-compose.yml   .env.example
 models/  data/   trained artefacts (git-ignored)     docs/                model & architecture notes
 ```
+
+## Deploying: dashboard on Vercel, backend on Render
+
+The dashboard is a static build (Vercel). The backend is a long-running server with a WebSocket, an MQTT listener and in-memory
+state, so it needs a container host (Render) and must run as a **single instance**. `render.yaml` describes the Render side
+(Postgres, a private MQTT broker, the API, and a demo simulator); `frontend/vercel.json` the Vercel side.
+
+1. **Push the project to GitHub** (`.env`, data, trained models and the database are git-ignored).
+2. **Render** -> New -> *Blueprint* -> select the repository. It asks for: `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`
+   (**at least 8 characters**), `SIM_API_PASSWORD` (the same password), and `CORS_ORIGINS` (use `http://localhost:5173` for now).
+   The first build takes a few minutes: it trains the models into the image, so the API then starts in seconds.
+   Note the API address, e.g. `https://predictivex-api.onrender.com`.
+3. **Vercel** -> Add New -> Project -> the same repository, **Root Directory `frontend`**, and the environment variable
+   `VITE_API_URL` = the Render API address (no trailing slash). Deploy and note the Vercel address.
+4. **Back on Render**: set `CORS_ORIGINS` on `predictivex-api` to the Vercel address (comma-separate several) and let it redeploy.
+5. Open the Vercel address and sign in as `admin`; create engineers under *Users*. The admin password only takes effect when the
+   admin is first created, so change it later in the app, not in the Render settings.
+
+Notes
+- The MQTT broker is on Render's private network, so it is not reachable from the internet. Real devices should call
+  `POST <api>/ingest/readings` with the header `X-API-Key: <INGEST_API_KEY>` (the generated value is in the API's Render environment).
+  Delete the `predictivex-simulator` service once real devices send data, and set `SEED_DEMO_MACHINES=false`.
+- To keep the database small the blueprint samples every 10 s and keeps readings for 1 day (`FRAME_SECONDS`,
+  `READING_RETENTION_DAYS`); the demo therefore evolves more slowly than the local Docker demo.
+- **Tested locally:** the image on PostgreSQL (migrations, the 55-check end-to-end suite), the simulator started the way Render
+  starts it, CORS with a Vercel-style origin, and the frontend build with a remote API address.
+  **Not tested:** an actual Render or Vercel deployment. If `predictivex-simulator` cannot reach the API, set its `SIM_API_URL`
+  to the public API address. Check Render's current plan names and prices; the free plans are too small, or do not exist, for these services.
 
 ## Security notes
 

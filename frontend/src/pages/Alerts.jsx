@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import MaintenanceModal from '../components/MaintenanceModal'
+import WorkOrderModal from '../components/WorkOrderModal'
 import { Card, Empty, ErrorBox, PageHeader, SeverityBadge, Spinner } from '../components/ui'
 import { useApi } from '../hooks/useApi'
 import { useLive } from '../hooks/useLive'
 import { api } from '../services/api'
+import { useAuth } from '../services/auth'
 import { ALERT_TYPES, alertTypeLabel, fmtTime, timeAgo } from '../services/format'
 
 export default function Alerts() {
   const live = useLive()
+  const { isAdmin } = useAuth()
   const [f, setF] = useState({ state: 'open', severity: '', machine_id: '', alert_type: '' })
   const [sched, setSched] = useState(null)
   const machines = useApi(() => api('/machines'), [])
@@ -51,7 +53,7 @@ export default function Alerts() {
                     <td className="text-end text-nowrap">
                       <Link className="btn btn-sm btn-outline-primary me-1" to={`/alerts/${a.alert_id}`}>Explain</Link>
                       {!a.acknowledged && <button className="btn btn-sm btn-primary me-1" onClick={() => ack(a)}>Acknowledge</button>}
-                      <button className="btn btn-sm btn-outline-secondary" onClick={() => setSched(a)} title="Schedule maintenance"><i className="bi bi-tools" /></button>
+                      {isAdmin && <button className="btn btn-sm btn-outline-secondary" onClick={() => setSched(a)} title="Create work order"><i className="bi bi-clipboard-plus" /></button>}
                     </td>
                   </tr>
                 ))}
@@ -61,7 +63,7 @@ export default function Alerts() {
         )}
       </Card>
       {sched && machines.data && (
-        <MaintenanceModal machines={machines.data} machineId={sched.machine_id} alert={sched} suggestion={{ text: sched.recommendation, type: sched.severity === 'CRITICAL' ? 'repair' : 'inspection' }}
+        <WorkOrderModal machines={machines.data} machineId={sched.machine_id} alert={sched} suggestion={{ text: sched.recommendation, type: sched.severity === 'CRITICAL' ? 'repair' : 'inspection' }}
           onClose={() => setSched(null)} onSaved={() => alerts.reload()} />
       )}
     </>

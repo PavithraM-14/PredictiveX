@@ -81,8 +81,10 @@ def main(subset: str = "FD001", models_dir: Path = DEFAULT_MODELS_DIR, raw_dir: 
     pred = np.clip(rf.predict(Xte), 0, RUL_CLIP)
     true = np.minimum(rul_true, RUL_CLIP)  # same cap on the reference values
     err = pred - true
+    err_raw = pred - rul_true  # against the official, uncapped test RUL (how most papers report it)
     res = {"mae_cycles": float(np.mean(np.abs(err))), "rmse_cycles": float(np.sqrt(np.mean(err ** 2))),
-           "nasa_score": nasa_score(pred - rul_true), "n_test_engines": int(len(true))}
+           "mae_cycles_uncapped_truth": float(np.mean(np.abs(err_raw))), "rmse_cycles_uncapped_truth": float(np.sqrt(np.mean(err_raw ** 2))),
+           "nasa_score": nasa_score(err_raw), "n_test_engines": int(len(true))}
     payload = {"dataset": f"NASA C-MAPSS {subset}", "sensors_used": keep, "rul_clip": RUL_CLIP, "window": WINDOW,
                "model": "RandomForestRegressor", "test": res, "training_seconds": round(time.time() - t0, 1),
                "note": "Independent benchmark of the RUL method on a public dataset; not used by the live pipeline "
@@ -91,7 +93,8 @@ def main(subset: str = "FD001", models_dir: Path = DEFAULT_MODELS_DIR, raw_dir: 
     models_dir.mkdir(parents=True, exist_ok=True)
     joblib.dump({"model": rf, "sensors": keep, "lo": lo_hi(train, keep)}, models_dir / "rul_cmapss_forest.pkl", compress=3)
     save_metrics(models_dir, f"rul_cmapss_{subset.lower()}", payload)
-    log.info("C-MAPSS %s test: MAE=%.2f RMSE=%.2f NASA-score=%.0f", subset, res["mae_cycles"], res["rmse_cycles"], res["nasa_score"])
+    log.info("C-MAPSS %s test: RMSE=%.2f (uncapped truth %.2f) MAE=%.2f NASA-score=%.0f", subset, res["rmse_cycles"],
+             res["rmse_cycles_uncapped_truth"], res["mae_cycles"], res["nasa_score"])
     return payload
 
 

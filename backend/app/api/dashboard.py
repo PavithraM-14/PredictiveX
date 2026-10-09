@@ -10,7 +10,7 @@ from ..config import get_settings
 from ..database import get_db
 from ..models import Alert, Machine, User
 from ..services.summary import enrich_machines
-from .deps import get_current_user
+from .deps import engineer_machine_ids, get_current_user
 
 router = APIRouter(tags=["dashboard"])
 
@@ -19,7 +19,7 @@ router = APIRouter(tags=["dashboard"])
 def dashboard_summary(request: Request, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     q = select(Machine).order_by(Machine.machine_id)
     if user.role == "engineer":
-        q = q.where(Machine.assigned_engineer_id == user.user_id)
+        q = q.where(Machine.machine_id.in_(engineer_machine_ids(db, user)))
     machines = enrich_machines(db, list(db.scalars(q).all()))
     ids = [m.machine_id for m in machines]
     with_rul = [m for m in machines if m.rul_hours is not None]

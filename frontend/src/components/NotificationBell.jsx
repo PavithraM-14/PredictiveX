@@ -23,7 +23,8 @@ export default function NotificationBell() {
 
   const openItem = (n) => {
     setOpen(false)
-    if (n.machine_id) nav(`/machines/${n.machine_id}`)
+    if (n.type === 'work_order') nav('/maintenance')
+    else if (n.machine_id) nav(`/machines/${n.machine_id}`)
   }
 
   return (

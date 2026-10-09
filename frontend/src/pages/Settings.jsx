@@ -139,6 +139,45 @@ const Metric = ({ label, value, fmt = (v) => fmtNum(v, 3), hint }) => (
   <div className="px-tile h-100"><div className="small text-muted">{label}</div><div className="v">{value == null ? '—' : fmt(value)}</div>{hint && <div className="small text-muted">{hint}</div>}</div>
 )
 
+/** Results on public / real datasets, produced by ml/training/train_rul_cmapss.py and train_anomaly_metropt3.py. */
+function Benchmarks({ data }) {
+  const cm = ['FD001', 'FD002', 'FD003', 'FD004'].map((s) => [s, data[`rul_cmapss_${s.toLowerCase()}`]]).filter((r) => r[1])
+  const mp = data.anomaly_metropt3
+  if (!cm.length && !mp) return null
+  return (
+    <>
+      {mp && (
+        <Card title="Real-data anomaly detection — MetroPT-3 (metro-train compressor)" icon="bi-patch-check" className="mb-3">
+          <div className="small text-muted mb-2">{mp.dataset}. {mp.labels}. Split: {mp.split}. Window {mp.window}; alarm = {mp.alarm_rule}.</div>
+          <div className="table-responsive"><table className="table px-table">
+            <thead><tr><th>Model</th><th>ROC-AUC</th><th>Precision</th><th>Recall</th><th>F1</th><th>Failures detected</th><th>False alarms / day</th></tr></thead>
+            <tbody>{[['Isolation Forest', mp.isolation_forest], ['Baseline: control chart (max |z|)', mp.baseline_control_chart]].map(([n, r]) => (
+              <tr key={n} className={n.startsWith('Baseline') ? 'text-muted' : ''}><td className="fw-semibold">{n}</td><td>{fmtNum(r.roc_auc, 3)}</td><td>{fmtNum(r.precision, 3)}</td><td>{fmtNum(r.recall, 3)}</td>
+                <td>{fmtNum(r.f1, 3)}</td><td>{r.events_detected} / {r.events.length}</td><td>{fmtNum(r.false_alarms_per_normal_day, 2)}</td></tr>))}</tbody></table></div>
+          <div className="small fw-semibold mb-1">Isolation Forest, per documented failure</div>
+          {mp.isolation_forest.events.map((e) => (
+            <div key={e.start} className="small d-flex gap-3"><span style={{ width: 150 }}>{e.start.slice(0, 16)}</span>
+              <span>{e.detected ? <span className="text-success">detected</span> : <span className="text-danger">missed</span>}{e.lead_hours_before_failure_start != null && (e.lead_hours_before_failure_start >= 0
+                ? ` · first alarm ${fmtNum(e.lead_hours_before_failure_start, 1)} h before the documented failure began`
+                : ` · first alarm ${Math.round(-e.lead_hours_before_failure_start * 60)} min after the documented failure began`)}</span></div>))}
+          <div className="small text-muted mt-2">Trained only on data recorded before the first failure; threshold taken from the training data, not tuned on the test period. Separate from the live pipeline's default (simulation-trained) model.</div>
+        </Card>
+      )}
+      {cm.length > 0 && (
+        <Card title="Public RUL benchmark — NASA C-MAPSS turbofan" icon="bi-bar-chart" className="mb-3">
+          <div className="small text-muted mb-2">Random-forest RUL with the same windowed-feature method, on the official test engines. Independent of the simulator (NASA-generated data, 21 sensors). Lower is better.</div>
+          <div className="table-responsive"><table className="table px-table">
+            <thead><tr><th>Subset</th><th>Test engines</th><th>RMSE (cycles)</th><th>RMSE, capped truth</th><th>MAE (cycles)</th><th>NASA score</th></tr></thead>
+            <tbody>{cm.map(([s, m]) => (
+              <tr key={s}><td className="fw-semibold">{s}</td><td>{m.test.n_test_engines}</td><td>{fmtNum(m.test.rmse_cycles_uncapped_truth ?? m.test.rmse_cycles, 2)}</td><td>{fmtNum(m.test.rmse_cycles, 2)}</td>
+                <td>{fmtNum(m.test.mae_cycles_uncapped_truth ?? m.test.mae_cycles, 2)}</td><td>{fmtNum(m.test.nasa_score, 0)}</td></tr>))}</tbody></table></div>
+          <div className="small text-muted">"Capped truth" limits the reference RUL to 125 cycles, which is more lenient. The first RMSE column is against the official uncapped RUL.</div>
+        </Card>
+      )}
+    </>
+  )
+}
+
 function ModelAnalytics() {
   const metrics = useApi(() => api('/models/metrics'), [])
   const status = useApi(() => api('/models/status'), [])
@@ -164,7 +203,8 @@ function ModelAnalytics() {
       ) : (
         <>
           <div className="alert alert-warning small"><i className="bi bi-exclamation-triangle me-1" />
-            {a?.caveat || rf?.caveat} All figures below were measured on held-out <strong>simulated</strong> machines from the same generator that produced the training data.</div>
+            {a?.caveat || rf?.caveat} The anomaly and RUL figures in the first two cards were measured on held-out <strong>simulated</strong> machines from the same
+            generator that produced the training data. The <strong>benchmarks</strong> card at the bottom uses public / real datasets.</div>
           {a && (
             <Card title="Anomaly detection — Isolation Forest" icon="bi-shield-exclamation" className="mb-3">
               <div className="small text-muted mb-3">Test split: {a.data.test.runs} machines · {a.data.test.frames} frames ({a.data.test.anomalous_frames} anomalous). Label: {a.label_definition}. Trained on {a.hyperparameters.train_rows} healthy frames only.</div>
@@ -200,6 +240,7 @@ function ModelAnalytics() {
               <div className="small text-muted">Test set: {rf?.data.test.runs} machines, {rf?.test.n_eval} windows.</div>
             </Card>
           )}
+          <Benchmarks data={metrics.data} />
         </>
       )}
     </>

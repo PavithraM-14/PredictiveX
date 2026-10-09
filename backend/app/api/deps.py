@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Machine, User
+from ..models import Machine, MaintenanceLog, User
 from ..security import decode_token
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
@@ -45,7 +46,18 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     return user
 
 
-def check_machine_access(machine: Machine, user: User) -> None:
-    """Engineers may only act on machines currently assigned to them; admins see everything."""
-    if user.role == "engineer" and machine.assigned_engineer_id != user.user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This machine is not assigned to you")
+ACTIVE_WORK_ORDER = ("scheduled", "in_progress")
+
+
+def engineer_machine_ids(db: Session, user: User) -> list[int]:
+    """Machines an engineer may see: those with an open (scheduled / in progress) work order assigned to them."""
+    return [mid for (mid,) in db.execute(
+        select(MaintenanceLog.machine_id)
+        .where(MaintenanceLog.assigned_to_id == user.user_id, MaintenanceLog.status.in_(ACTIVE_WORK_ORDER)).distinct()
+    ).all()]
+
+
+def check_machine_access(db: Session, machine: Machine, user: User) -> None:
+    """Engineers may only act on machines they have an open work order for; admins see everything."""
+    if user.role == "engineer" and machine.machine_id not in engineer_machine_ids(db, user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You have no open work order for this machine")

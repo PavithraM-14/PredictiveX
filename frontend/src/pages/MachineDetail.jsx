@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import SensorChart from '../charts/SensorChart'
-import MaintenanceModal from '../components/MaintenanceModal'
+import WorkOrderModal from '../components/WorkOrderModal'
 import { Bar, Card, Empty, ErrorBox, PageHeader, RiskBadge, SeverityBadge, Spinner } from '../components/ui'
 import { mergeMachine, useSensorHistory } from '../hooks/useMachineData'
 import { useApi } from '../hooks/useApi'
 import { useLive } from '../hooks/useLive'
 import { api } from '../services/api'
+import { useAuth } from '../services/auth'
 import { SENSORS, SENSOR_ORDER, fmtNum, fmtRul, fmtTime, timeAgo } from '../services/format'
 import { normalizePrediction } from '../services/normalize'
 
@@ -16,6 +17,7 @@ const WINDOWS = [{ label: '5 min', min: 5 }, { label: '15 min', min: 15 }, { lab
 export default function MachineDetail() {
   const { id } = useParams()
   const live = useLive()
+  const { isAdmin } = useAuth()
   const [win, setWin] = useState(WINDOWS[1])
   const [schedule, setSchedule] = useState(false)
 
@@ -46,7 +48,7 @@ export default function MachineDetail() {
       <PageHeader title={m.machine_name} subtitle={`${m.machine_type} · ${m.location || 'no location'} · installed ${m.installation_date || '—'}`} icon="bi-cpu">
         <Link to="/machines" className="btn btn-outline-secondary btn-sm"><i className="bi bi-arrow-left me-1" />Machines</Link>
         <Link to={`/machines/${id}/explanation`} className="btn btn-outline-primary btn-sm"><i className="bi bi-lightbulb me-1" />Explain</Link>
-        <button className="btn btn-primary btn-sm" onClick={() => setSchedule(true)}><i className="bi bi-tools me-1" />Schedule maintenance</button>
+        {isAdmin && <button className="btn btn-primary btn-sm" onClick={() => setSchedule(true)}><i className="bi bi-clipboard-plus me-1" />Create work order</button>}
       </PageHeader>
 
       <div className="row g-3 mb-3">
@@ -177,7 +179,7 @@ export default function MachineDetail() {
           </Card>
         </div>
         <div className="col-xl-5">
-          <Card title="Maintenance history" icon="bi-tools" flush actions={<Link to="/maintenance" className="small">All</Link>}>
+          <Card title="Work orders" icon="bi-tools" flush actions={<Link to="/maintenance" className="small">All</Link>}>
             {maint.data?.length ? (
               <ul className="list-group list-group-flush">
                 {maint.data.map((x) => (
@@ -194,8 +196,8 @@ export default function MachineDetail() {
         </div>
       </div>
 
-      {schedule && all.data && (
-        <MaintenanceModal machines={all.data} machineId={Number(id)} suggestion={pred ? { text: pred.recommended_action, type: level === 'CRITICAL' ? 'repair' : 'inspection' } : undefined}
+      {isAdmin && schedule && all.data && (
+        <WorkOrderModal machines={all.data} machineId={Number(id)} suggestion={pred ? { text: pred.recommended_action, type: level === 'CRITICAL' ? 'repair' : 'inspection' } : undefined}
           onClose={() => setSchedule(false)} onSaved={() => maint.reload()} />
       )}
     </>

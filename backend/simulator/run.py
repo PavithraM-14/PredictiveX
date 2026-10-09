@@ -54,7 +54,10 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--glitch", type=float, default=0.004, help="probability of a single-sample sensor spike")
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--duration", type=float, default=0.0, help="stop after N seconds (0 = run forever)")
-    return p.parse_args(argv)
+    a = p.parse_args(argv)
+    if not a.api_url.startswith("http"):  # e.g. Render private network hands out "host:port"
+        a.api_url = "http://" + a.api_url
+    return a
 
 
 def fetch_machines(a: argparse.Namespace, rng: np.random.Generator) -> list[SimMachine]:
@@ -71,6 +74,8 @@ def fetch_machines(a: argparse.Namespace, rng: np.random.Generator) -> list[SimM
     out: list[SimMachine] = []
     for m in machines:
         if m["status"] != "active" or (wanted and m["machine_id"] not in wanted):
+            continue
+        if m["machine_type"].startswith("Replay"):  # fed by simulator.replay with recorded real data, never simulated
             continue
         ss = [SimSensor(s["sensor_type"], s["unit"], s["normal_min"], s["normal_max"])
               for s in sensors if s["machine_id"] == m["machine_id"] and s["status"] == "active"

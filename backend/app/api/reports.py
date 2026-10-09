@@ -13,10 +13,11 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Alert, Machine, MaintenanceLog, Prediction, User
-from .deps import get_current_user
+from .deps import get_current_user, require_admin
 from .predictions import _utc
 
-router = APIRouter(prefix="/reports", tags=["reports"])
+# Reports span every machine, so they are administrator-only (engineers see their own machines elsewhere).
+router = APIRouter(prefix="/reports", tags=["reports"], dependencies=[Depends(require_admin)])
 RISK_TO_ALERT = {"MEDIUM": "MEDIUM", "HIGH": "HIGH", "CRITICAL": "CRITICAL"}
 RISK_ORDER = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "CRITICAL": 3}
 
@@ -101,6 +102,77 @@ def report(machine_id: int | None = None, date_from: datetime | None = None, dat
                     "message": a.message, "created_at": a.created_at, "acknowledged": a.acknowledged} for a in alerts[-200:]][::-1],
         "maintenance": [{"log_id": m.log_id, "machine": names.get(m.machine_id), "action_type": m.action_type, "status": m.status,
                          "description": m.description, "created_at": m.created_at, "completed_at": m.completed_at} for m in maint[-200:]][::-1],
+    }
+
+
+def _hours(a: datetime | None, b: datetime | None) -> float | None:
+    if a is None or b is None:
+        return None
+    a, b = _utc(a), _utc(b)
+    return max(0.0, (b - a).total_seconds() / 3600)
+
+
+def _mean(xs: list[float]) -> float | None:
+    return sum(xs) / len(xs) if xs else None
+
+
+@router.get("/roi")
+def roi(machine_id: int | None = None, date_from: datetime | None = None, date_to: datetime | None = None,
+        downtime_cost_per_hour: float = Query(1000, ge=0), downtime_hours_per_failure: float = Query(8, ge=0),
+        reactive_repair_cost: float = Query(5000, ge=0), planned_repair_cost: float = Query(1500, ge=0),
+        failure_share: float = Query(0.5, ge=0, le=1), monitoring_cost: float = Query(0, ge=0),
+        baseline_downtime_hours_per_year: float = Query(0, ge=0), db: Session = Depends(get_db)):
+    """Downtime / cost / ROI view.
+
+    `measured` comes only from stored data (what the system actually flagged and how fast people acted).
+    `estimate` is NOT a measurement: it multiplies the number of completed early interventions by the
+    assumptions given in the query (cost of downtime, how many such interventions would otherwise have
+    become unplanned failures, ...). Change the assumptions to match the plant; the defaults are placeholders.
+    """
+    start, end = _range(date_from, date_to)
+    _, alerts, maint = _load(db, machine_id, start, end, None, None)
+    done = [m for m in maint if m.status == "completed"]
+    pred_ids = [m.prediction_id for m in done if m.prediction_id]
+    preds = {p.prediction_id: p for p in db.scalars(select(Prediction).where(Prediction.prediction_id.in_(pred_ids))).all()} if pred_ids else {}
+
+    early = [m for m in done if m.prediction_id in preds and preds[m.prediction_id].risk_level in ("HIGH", "CRITICAL")]
+    lead = [h for m in early if (h := _hours(preds[m.prediction_id].timestamp, m.completed_at)) is not None]
+    rul_at_flag = [preds[m.prediction_id].rul_hours for m in early if preds[m.prediction_id].rul_hours is not None]
+    ack = [h for a in alerts if a.acknowledged and (h := _hours(a.created_at, a.acknowledged_at)) is not None]
+    repair = [h for m in done if (h := _hours(m.created_at, m.completed_at)) is not None]
+
+    avoided_failures = len(early) * failure_share
+    downtime_hours = avoided_failures * downtime_hours_per_failure
+    downtime_saving = downtime_hours * downtime_cost_per_hour
+    repair_saving = avoided_failures * max(0.0, reactive_repair_cost - planned_repair_cost)
+    gross = downtime_saving + repair_saving
+    scenario = [{"reduction_pct": p, "downtime_hours_avoided": baseline_downtime_hours_per_year * p / 100,
+                 "value": baseline_downtime_hours_per_year * p / 100 * downtime_cost_per_hour}
+                for p in (15, 25, 40)] if baseline_downtime_hours_per_year else []
+    return {
+        "range": {"from": start, "to": end},
+        "assumptions": {"downtime_cost_per_hour": downtime_cost_per_hour, "downtime_hours_per_failure": downtime_hours_per_failure,
+                        "reactive_repair_cost": reactive_repair_cost, "planned_repair_cost": planned_repair_cost,
+                        "failure_share": failure_share, "monitoring_cost": monitoring_cost,
+                        "baseline_downtime_hours_per_year": baseline_downtime_hours_per_year},
+        "measured": {
+            "alerts": len(alerts), "alerts_acknowledged": sum(1 for a in alerts if a.acknowledged),
+            "mean_hours_to_acknowledge": _mean(ack),
+            "maintenance_completed": len(done), "early_interventions": len(early),
+            "mean_warning_lead_time_hours": _mean(lead), "mean_predicted_rul_at_flag_hours": _mean(rul_at_flag),
+            "mean_hours_to_complete_maintenance": _mean(repair),
+        },
+        "estimate": {
+            "avoided_unplanned_failures": avoided_failures, "avoided_downtime_hours": downtime_hours,
+            "downtime_cost_avoided": downtime_saving, "repair_cost_avoided": repair_saving,
+            "gross_benefit": gross, "net_benefit": gross - monitoring_cost,
+            "roi_pct": ((gross - monitoring_cost) / monitoring_cost * 100) if monitoring_cost else None,
+            "downtime_reduction_scenarios": scenario,
+        },
+        "disclaimer": ("The estimate is derived from the assumptions above, not measured on a plant. Early interventions are "
+                       "completed maintenance actions linked to a HIGH or CRITICAL model prediction; 'failure share' is the "
+                       "fraction of them assumed to otherwise have ended as an unplanned failure. In the demo the "
+                       "underlying readings are simulated."),
     }
 
 
