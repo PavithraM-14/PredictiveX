@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     seed_demo_machines: bool = False
 
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
+    # Extra allowed origins as a regular expression (full match), on top of CORS_ORIGINS. The default accepts this project's
+    # Vercel addresses (predictive-x.vercel.app and its per-deployment URLs). Set CORS_ORIGIN_REGEX to an empty value to disable.
+    cors_origin_regex: str = r"https://predictive(-[a-z0-9-]+)?\.vercel\.app"
 
     # mqtt
     mqtt_enabled: bool = True
