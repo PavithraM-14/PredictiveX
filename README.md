@@ -214,6 +214,19 @@ state, so it needs a container host (Render) and must run as a **single instance
 5. Open the Vercel address and sign in as `admin`; create engineers under *Users*. The admin password only takes effect when the
    admin is first created, so change it later in the app, not in the Render settings.
 
+Getting data into the hosted app: a new deployment shows its machines as **Offline / NO DATA** until something sends readings.
+Without a broker, run the simulator from your own computer in REST mode (it posts to `/ingest/readings`):
+
+```bash
+cd backend
+set INGEST_API_KEY=<the INGEST_API_KEY value from the API's Render environment>      # PowerShell: $env:INGEST_API_KEY="..."
+python -m simulator.run --transport rest --api-url https://<your-api>.onrender.com --username admin --password <admin password> --scenario demo
+```
+
+Use `--interval 10` (and set `FRAME_SECONDS=10` on the API) for long runs: it cuts database growth five-fold. Your computer's clock
+must be accurate (readings stamped more than 5 minutes in the future are rejected). In REST mode a machine does not "recover"
+when its work order is completed, because that feedback travels over MQTT.
+
 Notes
 - The MQTT broker is on Render's private network, so it is not reachable from the internet. Real devices should call
   `POST <api>/ingest/readings` with the header `X-API-Key: <INGEST_API_KEY>` (the generated value is in the API's Render environment).
