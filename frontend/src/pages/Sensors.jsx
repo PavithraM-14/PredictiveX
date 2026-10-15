@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useConfirm } from '../components/confirm'
 import { Card, Empty, ErrorBox, Field, Modal, PageHeader, Spinner } from '../components/ui'
 import { useApi } from '../hooks/useApi'
 import { useLive } from '../hooks/useLive'
@@ -52,6 +53,7 @@ function SensorForm({ sensor, machines, onClose, onSaved }) {
 export default function Sensors() {
   const { isAdmin } = useAuth()
   const live = useLive()
+  const confirm = useConfirm()
   const [machineId, setMachineId] = useState('')
   const [edit, setEdit] = useState(undefined)
   const [err, setErr] = useState('')
@@ -60,7 +62,10 @@ export default function Sensors() {
   const names = Object.fromEntries((machines.data || []).map((m) => [m.machine_id, m.machine_name]))
 
   const remove = async (s) => {
-    if (!window.confirm(`Delete the ${s.sensor_type} sensor of ${names[s.machine_id]} and all of its readings?`)) return
+    if (!await confirm({
+      title: 'Delete sensor', message: <>Delete the <strong>{s.sensor_type}</strong> sensor of <strong>{names[s.machine_id]}</strong>?</>, confirmLabel: 'Delete sensor',
+      detail: 'All of its readings will be permanently removed. This cannot be undone.',
+    })) return
     try { await api(`/sensors/${s.sensor_id}`, { method: 'DELETE' }); sensors.reload() } catch (e) { setErr(e.message) }
   }
 

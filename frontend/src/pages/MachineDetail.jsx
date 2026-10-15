@@ -4,7 +4,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import SensorChart from '../charts/SensorChart'
 import WorkOrderModal from '../components/WorkOrderModal'
 import { Bar, Card, Empty, ErrorBox, PageHeader, RiskBadge, SeverityBadge, Spinner } from '../components/ui'
-import { mergeMachine, useSensorHistory } from '../hooks/useMachineData'
+import { connState, mergeMachine, useSensorHistory } from '../hooks/useMachineData'
 import { useApi } from '../hooks/useApi'
 import { useLive } from '../hooks/useLive'
 import { api } from '../services/api'
@@ -56,7 +56,7 @@ export default function MachineDetail() {
           <div className={`px-card px-risk-hero ${level || ''} h-100`}>
             <div className="px-card-b">
               <div className="d-flex align-items-center gap-2 mb-2"><span className="text-muted small text-uppercase fw-semibold">Current health</span>
-                <span className={`ms-auto px-dot ${m.online ? 'on' : 'off'}`} /><span className="small">{m.online ? 'Online' : 'Offline'}</span></div>
+                <span className={`ms-auto px-dot ${connState(m).cls}`} /><span className="small">{connState(m).label}</span></div>
               <div className="d-flex align-items-center gap-3 mb-2"><RiskBadge level={level} className="fs-6 px-3 py-2" />
                 {pred && <span className="fs-3 fw-bold">{fmtNum(pred.risk_score)}</span>}</div>
               {pred && <Bar value={pred.risk_score} level={level} />}

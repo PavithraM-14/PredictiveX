@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 export function RiskBadge({ level, className = '' }) {
   if (!level) return <span className={`px-badge none ${className}`}>NO DATA</span>
@@ -66,12 +66,18 @@ export function ErrorBox({ error, onRetry }) {
   )
 }
 
+const openModals = [] // Esc closes only the top-most modal (e.g. a confirmation shown over a form)
+
 export function Modal({ title, onClose, children, footer, size }) {
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
   useEffect(() => {
-    const h = (e) => e.key === 'Escape' && onClose()
+    const token = {}
+    openModals.push(token)
+    const h = (e) => e.key === 'Escape' && openModals[openModals.length - 1] === token && closeRef.current()
     window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [onClose])
+    return () => { window.removeEventListener('keydown', h); openModals.splice(openModals.indexOf(token), 1) }
+  }, [])
   return (
     <div className="px-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`px-modal ${size || ''}`} role="dialog" aria-modal="true">

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import WorkOrderModal from '../components/WorkOrderModal'
+import { useConfirm } from '../components/confirm'
 import { ACTIVE, PRIORITIES, PriorityBadge, StatusBadge, byUrgency, fmtDue, isOverdue } from '../components/workorders'
 import { Card, Empty, ErrorBox, PageHeader, Spinner, Stat } from '../components/ui'
 import { useApi } from '../hooks/useApi'
@@ -11,6 +12,7 @@ import { fmtTime } from '../services/format'
 /** Administrator view: every work order, who it is assigned to, and what state it is in. */
 export default function Maintenance() {
   const live = useLive()
+  const confirm = useConfirm()
   const [f, setF] = useState({ machine_id: '', status: '', priority: '', assigned_to_id: '' })
   const [modal, setModal] = useState(null) // null = closed, {} = new, {wo} = editing
   const [err, setErr] = useState('')
@@ -27,6 +29,12 @@ export default function Maintenance() {
   const setStatus = async (l, status) => {
     setErr('')
     try { await api(`/maintenance/${l.log_id}`, { method: 'PUT', body: { status } }); logs.reload() } catch (e) { setErr(e.message) }
+  }
+  const cancelOrder = async (l) => {
+    if (await confirm({
+      title: 'Cancel work order', message: <>Cancel work order <strong>#{l.log_id}</strong> for {l.machine_name}?</>, confirmLabel: 'Cancel work order', cancelLabel: 'Keep it',
+      detail: l.assigned_to_name ? `${l.assigned_to_name} will no longer see this job.` : undefined,
+    })) setStatus(l, 'cancelled')
   }
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
 
@@ -77,7 +85,7 @@ export default function Maintenance() {
                     <td className="text-end text-nowrap">
                       {ACTIVE.includes(l.status) && <>
                         <button className="btn btn-sm btn-outline-primary me-1" onClick={() => setModal({ wo: l })}>{l.assigned_to_id ? 'Edit / reassign' : 'Assign'}</button>
-                        <button className="btn btn-sm btn-outline-danger" onClick={() => window.confirm(`Cancel work order #${l.log_id}?`) && setStatus(l, 'cancelled')}>Cancel</button></>}
+                        <button className="btn btn-sm btn-outline-danger" onClick={() => cancelOrder(l)}>Cancel</button></>}
                     </td>
                   </tr>
                 ))}

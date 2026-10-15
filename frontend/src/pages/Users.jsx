@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useConfirm } from '../components/confirm'
 import { Card, ErrorBox, Field, Modal, PageHeader, Spinner } from '../components/ui'
 import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
@@ -41,11 +42,15 @@ function UserForm({ user, onClose, onSaved }) {
 
 export default function Users() {
   const { user: me } = useAuth()
+  const confirm = useConfirm()
   const users = useApi(() => api('/users'), [])
   const [edit, setEdit] = useState(undefined)
   const [err, setErr] = useState('')
   const remove = async (u) => {
-    if (!window.confirm(`Delete user ${u.username}?`)) return
+    if (!await confirm({
+      title: 'Delete user', message: <>Delete the account <strong>{u.username}</strong>?</>, confirmLabel: 'Delete user',
+      detail: 'They will no longer be able to sign in. This cannot be undone.',
+    })) return
     try { await api(`/users/${u.user_id}`, { method: 'DELETE' }); users.reload() } catch (e) { setErr(e.message) }
   }
   return (

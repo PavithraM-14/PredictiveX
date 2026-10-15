@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { connState } from '../hooks/useMachineData'
 import { fmtNum, fmtRul, timeAgo } from '../services/format'
 import { Bar, RiskBadge } from './ui'
 
@@ -20,7 +21,7 @@ export function HealthTable({ machines, now, horizon, emptyHint = 'No machines y
               </td>
               <td>
                 <span className="d-inline-flex align-items-center gap-2">
-                  <span className={`px-dot ${m.online ? 'on' : 'off'}`} />{m.online ? 'Online' : 'Offline'}
+                  <span className={`px-dot ${connState(m).cls}`} />{connState(m).label}
                 </span>
                 {m.status !== 'active' && <div className="small text-muted text-capitalize">{m.status}</div>}
               </td>

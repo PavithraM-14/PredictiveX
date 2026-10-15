@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../services/api'
+import { fmtDateTime } from '../services/format'
 import { Modal } from './ui'
 
 export const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']
@@ -13,7 +14,7 @@ export const PriorityBadge = ({ priority }) => <span className={`px-badge ${prio
 export const StatusBadge = ({ status }) => <span className={`badge ${STATUS_CLASS[status] || 'text-bg-light'}`}>{STATUS_LABEL[status] || status}</span>
 
 export const isOverdue = (wo, now = Date.now()) => ACTIVE.includes(wo.status) && wo.scheduled_for && new Date(wo.scheduled_for).getTime() < now
-export const fmtDue = (ts) => (ts ? new Date(ts).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : 'No due date')
+export const fmtDue = (ts) => (ts ? fmtDateTime(ts) : 'No due date')
 
 /** Most urgent first: priority, then earliest due date. */
 export const byUrgency = (a, b) => priorityRank(b.priority) - priorityRank(a.priority)

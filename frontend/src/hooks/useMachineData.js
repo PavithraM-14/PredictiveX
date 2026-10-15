@@ -21,8 +21,12 @@ export function mergeMachine(m, live) {
     anomaly_severity: p ? p.anomaly_severity : m.anomaly_severity,
     lastTs,
     online: lastTs ? live.now - lastTs < OFFLINE_MS : false,
+    awaiting: !lastTs, // registered, but no sensor has ever reported
   }
 }
+
+/** Connection indicator for a merged machine: a never-reported machine is "Awaiting data", not a fault. */
+export const connState = (m) => (m.online ? { cls: 'on', label: 'Online' } : m.awaiting ? { cls: 'warn', label: 'Awaiting data' } : { cls: 'off', label: 'Offline' })
 
 /** Sensor definitions (ranges/units) of a machine + seeds the live series with recent history from the DB. */
 export function useSensorHistory(machineId, minutes = 10) {
