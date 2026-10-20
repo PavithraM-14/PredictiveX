@@ -1,0 +1,31 @@
+flowchart TB
+  SENS["Sensor / Machine"]
+  ADM["System Administrator"]
+  ENG["Maintenance Engineer"]
+  P1("1.0 Ingest and<br/>validate readings")
+  P2("2.0 Pre-process and<br/>build frames")
+  P3("3.0 Detect anomaly,<br/>predict RUL, explain")
+  P4("4.0 Assess risk and<br/>generate alerts")
+  P5("5.0 Manage work orders<br/>and notifications")
+  P6("6.0 Dashboards, reports<br/>and administration")
+  D1[("D1 Sensor readings")]
+  D2[("D2 Predictions, factors, alerts")]
+  D3[("D3 Work orders, notifications")]
+  D4[("D4 Users, machines, sensors, settings")]
+  SENS -->|"readings (MQTT / REST)"| P1
+  P1 -->|"store"| D1
+  D4 -.->|"sensor ranges"| P1
+  P1 -->|"valid readings"| P2
+  P2 -->|"frames, features"| P3
+  P3 -->|"scores, RUL, SHAP factors"| P4
+  P4 -->|"predictions, alerts"| D2
+  D2 --> P6
+  D1 --> P6
+  P6 -->|"live dashboard, reports"| ADM
+  P6 -->|"my machines and alerts"| ENG
+  ADM -->|"create / assign work order, settings"| P5
+  ENG -->|"start / complete with notes"| P5
+  P5 <--> D3
+  P5 -->|"notification"| ENG
+  D4 -.-> P6
+  D4 -.-> P5

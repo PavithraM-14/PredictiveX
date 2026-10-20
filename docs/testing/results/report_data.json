@@ -1,0 +1,1839 @@
+{
+ "backend": [
+  {
+   "module": "auth",
+   "name": "test_login_success_returns_jwt_and_user",
+   "desc": "Valid credentials return a JWT access token and the user profile",
+   "status": "PASS",
+   "time": 2.638
+  },
+  {
+   "module": "auth",
+   "name": "test_login_wrong_password",
+   "desc": "A wrong password is rejected with 401",
+   "status": "PASS",
+   "time": 0.22
+  },
+  {
+   "module": "auth",
+   "name": "test_protected_route_requires_token",
+   "desc": "A protected route without a token returns 401",
+   "status": "PASS",
+   "time": 0.027
+  },
+  {
+   "module": "auth",
+   "name": "test_me_and_profile_update",
+   "desc": "A signed-in user can read and update their own profile",
+   "status": "PASS",
+   "time": 0.249
+  },
+  {
+   "module": "auth",
+   "name": "test_password_is_hashed_in_db",
+   "desc": "Passwords are stored as bcrypt hashes, never in plain text",
+   "status": "PASS",
+   "time": 0.001
+  },
+  {
+   "module": "auth",
+   "name": "test_form_token_endpoint_for_swagger",
+   "desc": "OAuth2 form login (Swagger 'Authorize') works",
+   "status": "PASS",
+   "time": 0.238
+  },
+  {
+   "module": "auth",
+   "name": "test_rbac_engineer_cannot_manage_users",
+   "desc": "An engineer is refused (403) on user management",
+   "status": "PASS",
+   "time": 0.464
+  },
+  {
+   "module": "auth",
+   "name": "test_admin_user_management_and_validation",
+   "desc": "Admin creates, edits and deletes users; invalid input is rejected",
+   "status": "PASS",
+   "time": 0.504
+  },
+  {
+   "module": "auth",
+   "name": "test_cannot_delete_or_demote_last_admin",
+   "desc": "The last administrator cannot be deleted or demoted",
+   "status": "PASS",
+   "time": 0.012
+  },
+  {
+   "module": "cmapss_loader",
+   "name": "test_loader_prepare_and_training_run_on_cmapss_format",
+   "desc": "NASA C-MAPSS loader prepares data and a training run completes",
+   "status": "PASS",
+   "time": 0.344
+  },
+  {
+   "module": "cmapss_loader",
+   "name": "test_nasa_score_is_asymmetric",
+   "desc": "NASA score penalises late predictions more than early ones",
+   "status": "PASS",
+   "time": 0.001
+  },
+  {
+   "module": "cmapss_loader",
+   "name": "test_missing_dataset_gives_actionable_error",
+   "desc": "A missing dataset gives a clear, actionable error",
+   "status": "PASS",
+   "time": 0.002
+  },
+  {
+   "module": "e2e_mqtt",
+   "name": "test_simulator_to_dashboard_over_mqtt",
+   "desc": "Simulator -> MQTT broker -> API -> prediction -> dashboard WebSocket, end to end",
+   "status": "PASS",
+   "time": 7.006
+  },
+  {
+   "module": "ingestion",
+   "name": "test_reading_payload_validation",
+   "desc": "Sensor reading payload is validated (types, timestamp)",
+   "status": "PASS",
+   "time": 0.001
+  },
+  {
+   "module": "ingestion",
+   "name": "test_ingest_stores_readings_and_marks_online",
+   "desc": "Ingested readings are stored and the machine is marked Online",
+   "status": "PASS",
+   "time": 0.023
+  },
+  {
+   "module": "ingestion",
+   "name": "test_unknown_machine_or_sensor_is_rejected_not_stored",
+   "desc": "Readings for unknown machines or sensors are rejected and counted, not stored",
+   "status": "PASS",
+   "time": 0.007
+  },
+  {
+   "module": "ingestion",
+   "name": "test_rest_ingestion_auth_and_validation",
+   "desc": "REST ingestion needs the device key (401 otherwise) and rejects bad sensor types (422)",
+   "status": "PASS",
+   "time": 0.224
+  },
+  {
+   "module": "ingestion",
+   "name": "test_frames_are_assembled_per_machine",
+   "desc": "Readings are grouped into one analysis frame per sampling instant",
+   "status": "PASS",
+   "time": 0.01
+  },
+  {
+   "module": "ingestion",
+   "name": "test_readings_history_endpoint_downsamples",
+   "desc": "Readings history endpoint returns a downsampled series",
+   "status": "PASS",
+   "time": 0.385
+  },
+  {
+   "module": "ingestion",
+   "name": "test_mqtt_message_parsing",
+   "desc": "MQTT topic and payload messages are parsed; malformed ones are ignored",
+   "status": "PASS",
+   "time": 0.009
+  },
+  {
+   "module": "ingestion",
+   "name": "test_one_deleted_sensor_does_not_lose_the_rest_of_the_batch",
+   "desc": "A deleted sensor drops only its own readings, not the rest of the batch (regression for defect D2)",
+   "status": "PASS",
+   "time": 0.01
+  },
+  {
+   "module": "machines_sensors",
+   "name": "test_machine_crud_lifecycle",
+   "desc": "Machine create / read / update / delete, unique names, engineer access rules",
+   "status": "PASS",
+   "time": 0.095
+  },
+  {
+   "module": "machines_sensors",
+   "name": "test_machine_validation",
+   "desc": "Empty machine name and invalid status are rejected (422)",
+   "status": "PASS",
+   "time": 0.008
+  },
+  {
+   "module": "machines_sensors",
+   "name": "test_sensor_crud_and_one_to_many",
+   "desc": "One machine has many sensors; sensor CRUD and range rules",
+   "status": "PASS",
+   "time": 0.118
+  },
+  {
+   "module": "ml_units",
+   "name": "test_scaling_roundtrip_and_normal_range_semantics",
+   "desc": "Scaling readings to the normal range and back is lossless",
+   "status": "PASS",
+   "time": 0.001
+  },
+  {
+   "module": "ml_units",
+   "name": "test_cleaner_removes_isolated_spike_but_accepts_persistent_shift",
+   "desc": "Cleaner removes a one-off spike but keeps a real, persistent shift",
+   "status": "PASS",
+   "time": 0.002
+  },
+  {
+   "module": "ml_units",
+   "name": "test_cleaner_forward_fills_missing_values",
+   "desc": "Missing readings are forward-filled",
+   "status": "PASS",
+   "time": 0.002
+  },
+  {
+   "module": "ml_units",
+   "name": "test_streaming_features_equal_batch_features",
+   "desc": "Live (streaming) features equal the training (batch) features",
+   "status": "PASS",
+   "time": 0.022
+  },
+  {
+   "module": "ml_units",
+   "name": "test_run_labels_are_consistent",
+   "desc": "Run-to-failure labels (RUL, health) are consistent",
+   "status": "PASS",
+   "time": 0.023
+  },
+  {
+   "module": "ml_units",
+   "name": "test_anomaly_model_separates_healthy_from_faulty",
+   "desc": "Isolation Forest scores faulty data higher than healthy data",
+   "status": "PASS",
+   "time": 0.223
+  },
+  {
+   "module": "ml_units",
+   "name": "test_rul_model_predicts_shrinking_rul",
+   "desc": "RUL model predicts a shrinking RUL as degradation advances",
+   "status": "PASS",
+   "time": 0.22
+  },
+  {
+   "module": "ml_units",
+   "name": "test_shap_explainer_points_at_the_faulty_sensor",
+   "desc": "SHAP explanation points at the sensor that is actually faulty",
+   "status": "PASS",
+   "time": 1.191
+  },
+  {
+   "module": "ml_units",
+   "name": "test_risk_engine_levels_and_overrides",
+   "desc": "Risk engine maps scores to LOW / MEDIUM / HIGH / CRITICAL and applies overrides",
+   "status": "PASS",
+   "time": 0.001
+  },
+  {
+   "module": "ml_units",
+   "name": "test_recommendations_are_rule_based_and_level_aware",
+   "desc": "Recommended actions are rule-based and depend on the risk level",
+   "status": "PASS",
+   "time": 0.001
+  },
+  {
+   "module": "ml_units",
+   "name": "test_alert_severity_thresholds_and_dedup_engine",
+   "desc": "Alert severity thresholds and de-duplication work",
+   "status": "PASS",
+   "time": 0.001
+  },
+  {
+   "module": "pipeline",
+   "name": "test_healthy_machine_stays_low_risk_without_alerts",
+   "desc": "A healthy machine stays LOW risk and raises no alerts",
+   "status": "PASS",
+   "time": 1.292
+  },
+  {
+   "module": "pipeline",
+   "name": "test_degradation_raises_risk_lowers_rul_explains_and_alerts",
+   "desc": "Degradation raises risk, lowers RUL, produces SHAP factors and alerts",
+   "status": "PASS",
+   "time": 3.505
+  },
+  {
+   "module": "pipeline",
+   "name": "test_acknowledge_and_work_order_flow",
+   "desc": "Alert -> work order -> engineer starts and completes -> machine back in service",
+   "status": "PASS",
+   "time": 2.605
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_assignment_creates_notification_and_read_state",
+   "desc": "Assigning a work order notifies the engineer; read / read-all; notifications are private",
+   "status": "PASS",
+   "time": 0.127
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_reassignment_moves_access_and_notifies_new_engineer",
+   "desc": "Reassigning a work order moves machine access and notifies the new engineer",
+   "status": "PASS",
+   "time": 0.515
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_work_order_validation_rules",
+   "desc": "Invalid priority, unknown machine and non-engineer assignee are rejected",
+   "status": "PASS",
+   "time": 0.037
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_engineer_cannot_touch_a_work_order_that_is_not_theirs",
+   "desc": "An engineer cannot change another engineer's work order",
+   "status": "PASS",
+   "time": 0.026
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_roi_report_is_admin_only_validated_and_honest",
+   "desc": "Cost / ROI report: admin only, validated inputs, disclaimer, measured vs estimate",
+   "status": "PASS",
+   "time": 0.045
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_engineer_dashboard_only_counts_machines_with_open_work_orders",
+   "desc": "Engineer dashboard counts only machines with an open work order",
+   "status": "PASS",
+   "time": 0.093
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/machines]",
+   "desc": "GET /machines without a token returns 401",
+   "status": "PASS",
+   "time": 0.005
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/sensors]",
+   "desc": "GET /sensors without a token returns 401",
+   "status": "PASS",
+   "time": 0.008
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/alerts]",
+   "desc": "GET /alerts without a token returns 401",
+   "status": "PASS",
+   "time": 0.005
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/predictions]",
+   "desc": "GET /predictions without a token returns 401",
+   "status": "PASS",
+   "time": 0.01
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/dashboard/summary]",
+   "desc": "GET /dashboard/summary without a token returns 401",
+   "status": "PASS",
+   "time": 0.009
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/maintenance/history]",
+   "desc": "GET /maintenance/history without a token returns 401",
+   "status": "PASS",
+   "time": 0.004
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/notifications]",
+   "desc": "GET /notifications without a token returns 401",
+   "status": "PASS",
+   "time": 0.005
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/users]",
+   "desc": "GET /users without a token returns 401",
+   "status": "PASS",
+   "time": 0.003
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/reports]",
+   "desc": "GET /reports without a token returns 401",
+   "status": "PASS",
+   "time": 0.003
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/reports/roi]",
+   "desc": "GET /reports/roi without a token returns 401",
+   "status": "PASS",
+   "time": 0.004
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_every_data_endpoint_requires_a_token[/auth/me]",
+   "desc": "GET /auth/me without a token returns 401",
+   "status": "PASS",
+   "time": 0.002
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_admin_only_endpoints_reject_engineers[/users]",
+   "desc": "GET /users as an engineer returns 403",
+   "status": "PASS",
+   "time": 0.004
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_admin_only_endpoints_reject_engineers[/reports]",
+   "desc": "GET /reports as an engineer returns 403",
+   "status": "PASS",
+   "time": 0.004
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_admin_only_endpoints_reject_engineers[/reports/roi]",
+   "desc": "GET /reports/roi as an engineer returns 403",
+   "status": "PASS",
+   "time": 0.004
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_admin_only_endpoints_reject_engineers[/reports/export?kind=alerts]",
+   "desc": "GET /reports/export?kind=alerts as an engineer returns 403",
+   "status": "PASS",
+   "time": 0.004
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_forged_tampered_and_expired_tokens_are_rejected",
+   "desc": "Forged, tampered and expired JWTs are rejected (401)",
+   "status": "PASS",
+   "time": 0.007
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_sql_injection_and_odd_logins_fail_cleanly",
+   "desc": "SQL-injection style logins fail with 401 and the tables stay intact",
+   "status": "PASS",
+   "time": 0.238
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_deactivated_user_cannot_log_in_or_use_old_token",
+   "desc": "A deactivated user cannot log in and their old token stops working",
+   "status": "PASS",
+   "time": 0.504
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_brute_force_lockout_after_repeated_failures",
+   "desc": "Eight failed logins lock the username (429)",
+   "status": "PASS",
+   "time": 0.025
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_script_in_machine_name_is_returned_as_inert_json_text",
+   "desc": "A <script> in a machine name is returned as plain JSON text",
+   "status": "PASS",
+   "time": 0.009
+  },
+  {
+   "module": "workorders_security",
+   "name": "test_cors_allows_the_vercel_frontend_and_blocks_other_origins",
+   "desc": "CORS allows the Vercel frontend and blocks other origins",
+   "status": "PASS",
+   "time": 0.858
+  }
+ ],
+ "frontend": [
+  {
+   "file": "format.test.js",
+   "group": "date helpers",
+   "name": "clampYear cuts a 5-6 digit year back to four digits and leaves valid dates alone"
+  },
+  {
+   "file": "format.test.js",
+   "group": "date helpers",
+   "name": "fmtDateTime prints an unambiguous \"15 Oct 2026, 14:30\" and handles bad input"
+  },
+  {
+   "file": "format.test.js",
+   "group": "date helpers",
+   "name": "toIsoLocalInput zero-pads to the datetime-local format"
+  },
+  {
+   "file": "format.test.js",
+   "group": "date helpers",
+   "name": "timeAgo reports never / seconds / minutes / hours / days"
+  },
+  {
+   "file": "format.test.js",
+   "group": "number and label helpers",
+   "name": "fmtNum shows a dash for missing values"
+  },
+  {
+   "file": "format.test.js",
+   "group": "number and label helpers",
+   "name": "fmtRul prints ~hours, and \"\u2265 horizon\" when RUL is at the healthy cap"
+  },
+  {
+   "file": "format.test.js",
+   "group": "number and label helpers",
+   "name": "risk levels are ordered LOW < MEDIUM < HIGH < CRITICAL"
+  },
+  {
+   "file": "format.test.js",
+   "group": "number and label helpers",
+   "name": "alertTypeLabel turns API codes into readable text"
+  },
+  {
+   "file": "format.test.js",
+   "group": "number and label helpers",
+   "name": "machine form option lists are non-empty and have no duplicates"
+  },
+  {
+   "file": "api.test.js",
+   "group": "api client",
+   "name": "sends the JWT as a Bearer header and a JSON body"
+  },
+  {
+   "file": "api.test.js",
+   "group": "api client",
+   "name": "turns FastAPI validation errors into one readable message"
+  },
+  {
+   "file": "api.test.js",
+   "group": "api client",
+   "name": "surfaces string errors, e.g. a 409 conflict"
+  },
+  {
+   "file": "api.test.js",
+   "group": "api client",
+   "name": "a 401 on a normal request signals logout, but not on the login call itself"
+  },
+  {
+   "file": "api.test.js",
+   "group": "api client",
+   "name": "reports an unreachable backend in plain words"
+  },
+  {
+   "file": "api.test.js",
+   "group": "api client",
+   "name": "token storage survives a blocked localStorage"
+  },
+  {
+   "file": "machines-workorders.test.js",
+   "group": "machine connection state",
+   "name": "is Online when a reading arrived in the last 30 s (live value wins over the stored one)"
+  },
+  {
+   "file": "machines-workorders.test.js",
+   "group": "machine connection state",
+   "name": "is Offline (red) when it reported before but is silent for more than 30 s"
+  },
+  {
+   "file": "machines-workorders.test.js",
+   "group": "machine connection state",
+   "name": "is \"Awaiting data\" (amber, not a fault) for a new machine that never reported"
+  },
+  {
+   "file": "machines-workorders.test.js",
+   "group": "machine connection state",
+   "name": "overlays the live prediction on the stored one"
+  },
+  {
+   "file": "machines-workorders.test.js",
+   "group": "work-order helpers",
+   "name": "only open work orders can be overdue"
+  },
+  {
+   "file": "machines-workorders.test.js",
+   "group": "work-order helpers",
+   "name": "sorts by priority first, then earliest due date, with no-due-date last"
+  },
+  {
+   "file": "machines-workorders.test.js",
+   "group": "work-order helpers",
+   "name": "fmtDue shows the full date or \"No due date\""
+  }
+ ],
+ "live": [
+  {
+   "section": "Accounts",
+   "checks": [
+    {
+     "name": "admin + 3 engineer logins work",
+     "status": "PASS"
+    }
+   ]
+  },
+  {
+   "section": "Clean slate",
+   "checks": [
+    {
+     "name": "engineer A has no machines and no work orders",
+     "status": "PASS"
+    },
+    {
+     "name": "engineer B has no machines and no work orders",
+     "status": "PASS"
+    },
+    {
+     "name": "engineer C has no machines and no work orders",
+     "status": "PASS"
+    }
+   ]
+  },
+  {
+   "section": "Admin creates + assigns work orders (live push)",
+   "checks": [
+    {
+     "name": "admin creates a work order for A",
+     "status": "PASS"
+    },
+    {
+     "name": "work order carries priority, due date, assignee name",
+     "status": "PASS"
+    },
+    {
+     "name": "live push reaches the assigned engineer only",
+     "status": "PASS"
+    }
+   ]
+  },
+  {
+   "section": "Rules an engineer must not break",
+   "checks": [
+    {
+     "name": "engineer cannot create work orders (403)",
+     "status": "PASS"
+    },
+    {
+     "name": "cannot assign a work order to an admin (400)",
+     "status": "PASS"
+    },
+    {
+     "name": "engineer cannot edit priority/assignee (403)",
+     "status": "PASS"
+    },
+    {
+     "name": "engineer cannot cancel (409)",
+     "status": "PASS"
+    },
+    {
+     "name": "engineer cannot complete without starting (409)",
+     "status": "PASS"
+    },
+    {
+     "name": "B cannot touch A's work order (403)",
+     "status": "PASS"
+    }
+   ]
+  },
+  {
+   "section": "Isolation per engineer",
+   "checks": [
+    {
+     "name": "A: sees exactly its machines",
+     "status": "PASS"
+    },
+    {
+     "name": "A: active work orders are exactly its own",
+     "status": "PASS"
+    },
+    {
+     "name": "A: history contains only jobs assigned to it",
+     "status": "PASS"
+    },
+    {
+     "name": "A: dashboard counts only its machines",
+     "status": "PASS"
+    },
+    {
+     "name": "A: alerts only from its machines",
+     "status": "PASS"
+    },
+    {
+     "name": "A: other machines forbidden (detail, sensors, alerts, prediction, explanation)",
+     "status": "PASS"
+    },
+    {
+     "name": "A: admin-only endpoints return 403",
+     "status": "PASS"
+    },
+    {
+     "name": "B: sees exactly its machines",
+     "status": "PASS"
+    },
+    {
+     "name": "B: active work orders are exactly its own",
+     "status": "PASS"
+    },
+    {
+     "name": "B: history contains only jobs assigned to it",
+     "status": "PASS"
+    },
+    {
+     "name": "B: dashboard counts only its machines",
+     "status": "PASS"
+    },
+    {
+     "name": "B: alerts only from its machines",
+     "status": "PASS"
+    },
+    {
+     "name": "B: other machines forbidden (detail, sensors, alerts, prediction, explanation)",
+     "status": "PASS"
+    },
+    {
+     "name": "B: admin-only endpoints return 403",
+     "status": "PASS"
+    },
+    {
+     "name": "C: sees exactly its machines",
+     "status": "PASS"
+    },
+    {
+     "name": "C: active work orders are exactly its own",
+     "status": "PASS"
+    },
+    {
+     "name": "C: history contains only jobs assigned to it",
+     "status": "PASS"
+    },
+    {
+     "name": "C: dashboard counts only its machines",
+     "status": "PASS"
+    },
+    {
+     "name": "C: alerts only from its machines",
+     "status": "PASS"
+    },
+    {
+     "name": "C: other machines forbidden (detail, sensors, alerts, prediction, explanation)",
+     "status": "PASS"
+    },
+    {
+     "name": "C: admin-only endpoints return 403",
+     "status": "PASS"
+    },
+    {
+     "name": "A cannot acknowledge / read an alert on B's machine",
+     "status": "PASS"
+    }
+   ]
+  },
+  {
+   "section": "Notifications",
+   "checks": [
+    {
+     "name": "A: notified about its work order(s)",
+     "status": "PASS"
+    },
+    {
+     "name": "B: notified about its work order(s)",
+     "status": "PASS"
+    },
+    {
+     "name": "C: notified about its work order(s)",
+     "status": "PASS"
+    },
+    {
+     "name": "A cannot mark B's notification (404)",
+     "status": "PASS"
+    },
+    {
+     "name": "read-all clears A's unread count",
+     "status": "PASS"
+    }
+   ]
+  },
+  {
+   "section": "Work-order lifecycle (A)",
+   "checks": [
+    {
+     "name": "A starts the work order (started_at set)",
+     "status": "PASS"
+    },
+    {
+     "name": "machine goes to 'maintenance' while in progress",
+     "status": "PASS"
+    },
+    {
+     "name": "A completes with notes",
+     "status": "PASS"
+    },
+    {
+     "name": "machine back to 'active'; A's access ends",
+     "status": "PASS"
+    },
+    {
+     "name": "A cannot reopen a completed work order (409)",
+     "status": "PASS"
+    },
+    {
+     "name": "A keeps the completed job + notes in history",
+     "status": "PASS"
+    },
+    {
+     "name": "A can no longer open that machine (403)",
+     "status": "PASS"
+    },
+    {
+     "name": "B does not see A's job",
+     "status": "PASS"
+    }
+   ]
+  },
+  {
+   "section": "Unassigned + reassigned work orders",
+   "checks": [
+    {
+     "name": "unassigned work order is visible to no engineer",
+     "status": "PASS"
+    },
+    {
+     "name": "admin sees it with 0 engineers and 1 open order",
+     "status": "PASS"
+    },
+    {
+     "name": "assigning it gives B access",
+     "status": "PASS"
+    },
+    {
+     "name": "reassigning moves access B -> C",
+     "status": "PASS"
+    },
+    {
+     "name": "C was notified of the reassignment",
+     "status": "PASS"
+    },
+    {
+     "name": "admin can filter work orders by engineer",
+     "status": "PASS"
+    }
+   ]
+  },
+  {
+   "section": "Reports / ROI (admin)",
+   "checks": [
+    {
+     "name": "ROI separates measured from estimate",
+     "status": "PASS"
+    },
+    {
+     "name": "ROI counts the completed work order",
+     "status": "PASS"
+    }
+   ]
+  }
+ ],
+ "ui": [
+  {
+   "id": "UI-01",
+   "module": "Authentication",
+   "title": "Login page loads",
+   "status": "PASS",
+   "detail": "Login page shows username, password and Sign in",
+   "screenshot": "UI-01_login_page.png",
+   "seconds": 2.7
+  },
+  {
+   "id": "UI-02",
+   "module": "Authentication",
+   "title": "Wrong password is rejected with a clear message",
+   "status": "PASS",
+   "detail": "Error 'Incorrect username or password' shown, still on /login",
+   "screenshot": "UI-02_login_wrong_password.png",
+   "seconds": 1.3
+  },
+  {
+   "id": "UI-03",
+   "module": "Authentication / RBAC",
+   "title": "Admin signs in and sees the full dashboard",
+   "status": "PASS",
+   "detail": "Admin signs in; full admin menu visible (8 modules)",
+   "screenshot": "UI-03_admin_dashboard.png",
+   "seconds": 3.0
+  },
+  {
+   "id": "UI-04",
+   "module": "Dashboard",
+   "title": "Dashboard shows live machine status, risk and sensor charts",
+   "status": "PASS",
+   "detail": "5 machine(s) Online, risk badges and live sensor charts rendered",
+   "screenshot": "UI-04_dashboard_live_data.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "UI-05",
+   "module": "Machines",
+   "title": "Machines list shows registered equipment",
+   "status": "PASS",
+   "detail": "5 machines listed with type, location, status, risk, last reading",
+   "screenshot": "UI-05_machines_list.png",
+   "seconds": 2.8
+  },
+  {
+   "id": "UI-06",
+   "module": "Machines",
+   "title": "Add-machine form offers dropdowns for type and factory location",
+   "status": "PASS",
+   "detail": "Machine type dropdown (11 options) and location dropdown grouped by 3 plants",
+   "screenshot": "UI-06_add_machine_form.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "UI-07",
+   "module": "Machines",
+   "title": "Installation date accepts only a valid 4-digit year, not in the future",
+   "status": "PASS",
+   "detail": "6-digit year '202222' becomes 2022; a future date shows an error and disables the button",
+   "screenshot": "UI-07_installation_date_validation.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "UI-08",
+   "module": "Machines",
+   "title": "Adding a machine asks for confirmation (in-app dialog)",
+   "status": "PASS",
+   "detail": "In-app confirmation names the machine; Cancel creates nothing",
+   "screenshot": "UI-08_add_machine_confirmation.png",
+   "seconds": 1.2
+  },
+  {
+   "id": "UI-09",
+   "module": "Machines",
+   "title": "Deleting a machine asks for confirmation, Cancel keeps it",
+   "status": "PASS",
+   "detail": "Delete asks inside the app (no browser pop-up); Cancel keeps the machine",
+   "screenshot": "UI-09_delete_machine_confirmation.png",
+   "seconds": 1.1
+  },
+  {
+   "id": "UI-10",
+   "module": "Work orders",
+   "title": "Work-order form: clear due date/time with quick presets",
+   "status": "PASS",
+   "detail": "Due date + 24 h time dropdown + presets (In 4 hours|Tomorrow 09:00|In 3 days|Next week); summary '16 Oct 2026, 03:30'",
+   "screenshot": "UI-10_work_order_form.png",
+   "seconds": 2.8
+  },
+  {
+   "id": "UI-11",
+   "module": "Work orders",
+   "title": "Admin creates a work order and assigns it to an engineer",
+   "status": "PASS",
+   "detail": "Created and assigned: 40 MEDIUM Pump #02 Inspection UI test: inspect pump bearing and lubricate John Smith 16 Oct 2026, 03:30 To do ",
+   "screenshot": "UI-11_work_order_created_assigned.png",
+   "seconds": 1.0
+  },
+  {
+   "id": "UI-12",
+   "module": "Engineer app / RBAC",
+   "title": "Engineer signs in and gets the mobile-first engineer app",
+   "status": "PASS",
+   "detail": "Mobile engineer app: bottom tab bar (Home, Work orders, Machines, Alerts); no admin modules",
+   "screenshot": "UI-12_engineer_home_mobile.png",
+   "seconds": 2.9
+  },
+  {
+   "id": "UI-13",
+   "module": "Notifications",
+   "title": "Engineer is notified about the assigned work order",
+   "status": "PASS",
+   "detail": "Notification about the new work order is listed in the bell panel",
+   "screenshot": "UI-13_engineer_notification.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "UI-14",
+   "module": "Work orders",
+   "title": "Engineer sees the assigned work order with a Start button",
+   "status": "PASS",
+   "detail": "Engineer sees only the assigned job (priority, due date, instructions) with a Start work button",
+   "screenshot": "UI-14_engineer_work_order.png",
+   "seconds": 3.3
+  },
+  {
+   "id": "UI-15",
+   "module": "Work orders",
+   "title": "Engineer starts the work order (status -> In progress)",
+   "status": "PASS",
+   "detail": "After Start work the job is In progress and shows a Complete button",
+   "screenshot": "UI-15_engineer_in_progress.png",
+   "seconds": 1.0
+  },
+  {
+   "id": "UI-16",
+   "module": "Work orders",
+   "title": "Engineer completes the work order with notes",
+   "status": "PASS",
+   "detail": "Completion notes captured; job moves to history as Completed",
+   "screenshot": "UI-16_engineer_complete_dialog.png",
+   "seconds": 4.6
+  },
+  {
+   "id": "UI-17",
+   "module": "RBAC",
+   "title": "Engineer cannot open admin pages by typing the URL",
+   "status": "PASS",
+   "detail": "Direct URL /users redirected to / - admin page not shown",
+   "screenshot": "UI-17_engineer_blocked_from_admin_pages.png",
+   "seconds": 2.7
+  },
+  {
+   "id": "UI-18",
+   "module": "Work orders",
+   "title": "Admin sees the completed job and the engineer's notes",
+   "status": "PASS",
+   "detail": "Admin sees the engineer's result: 40 MEDIUM Pump #02 Inspection UI test: inspect pump bearing and lubricate Bearing re-greased, vibration back to normal (",
+   "screenshot": "UI-18_admin_sees_completed_job.png",
+   "seconds": 3.3
+  },
+  {
+   "id": "UI-19",
+   "module": "Work orders",
+   "title": "Cancelling a work order asks for confirmation",
+   "status": "PASS",
+   "detail": "Cancelling asks first, then the job shows as Cancelled",
+   "screenshot": "UI-19_cancel_work_order_confirmation.png",
+   "seconds": 1.4
+  },
+  {
+   "id": "UI-20",
+   "module": "Alerts",
+   "title": "Alerts page lists alerts with severity and status",
+   "status": "PASS",
+   "detail": "51 alerts with severity, machine, type, message and status",
+   "screenshot": "UI-20_alerts_list.png",
+   "seconds": 3.2
+  },
+  {
+   "id": "UI-21",
+   "module": "Explainable AI",
+   "title": "Explainable alert shows contributing factors and recommended action",
+   "status": "PASS",
+   "detail": "Alert explanation: contributing sensors (SHAP), predicted RUL and recommended action",
+   "screenshot": "UI-21_explainable_alert.png",
+   "seconds": 3.8
+  },
+  {
+   "id": "UI-22",
+   "module": "Predictions",
+   "title": "Predictions page renders risk / RUL",
+   "status": "PASS",
+   "detail": "Predictions page: risk and RUL per machine over time",
+   "screenshot": "UI-22_predictions.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "UI-23",
+   "module": "Reports",
+   "title": "Reports page with honest cost / ROI panel",
+   "status": "PASS",
+   "detail": "Reports with cost / ROI panel (measured vs assumption-based estimate)",
+   "screenshot": "UI-23_reports_roi.png",
+   "seconds": 4.7
+  },
+  {
+   "id": "UI-24",
+   "module": "Users / RBAC",
+   "title": "User management lists roles",
+   "status": "PASS",
+   "detail": "User management lists administrators and maintenance engineers",
+   "screenshot": "UI-24_users.png",
+   "seconds": 3.2
+  },
+  {
+   "id": "UI-25",
+   "module": "Model evaluation",
+   "title": "Settings shows model benchmark results",
+   "status": "PASS",
+   "detail": "Settings shows model benchmarks on real data (NASA C-MAPSS, MetroPT-3)",
+   "screenshot": "UI-25_settings_benchmarks.png",
+   "seconds": 3.6
+  },
+  {
+   "id": "UI-26",
+   "module": "Authentication",
+   "title": "Sign out and protected-route redirect",
+   "status": "PASS",
+   "detail": "Sign out returns to login; protected URL redirects to /login",
+   "screenshot": "UI-26_signed_out_redirect.png",
+   "seconds": 5.0
+  },
+  {
+   "id": "UI-27",
+   "module": "Responsive layout",
+   "title": "Responsive: admin dashboard on a tablet",
+   "status": "PASS",
+   "detail": "Admin dashboard fits a 768 px tablet without horizontal page scroll",
+   "screenshot": "UI-27_admin_tablet.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "UI-28",
+   "module": "Responsive layout",
+   "title": "Responsive: admin dashboard on a phone",
+   "status": "PASS",
+   "detail": "Admin dashboard fits a 390 px phone without horizontal page scroll",
+   "screenshot": "UI-28_admin_phone.png",
+   "seconds": 0.7
+  }
+ ],
+ "perf": {
+  "api": "http://localhost:8000",
+  "when": "2026-10-15T23:05:41",
+  "login_ms": 229.4,
+  "endpoints": {
+   "GET /machines": {
+    "n": 40,
+    "mean_ms": 42.1,
+    "p50_ms": 41.2,
+    "p95_ms": 50.3,
+    "max_ms": 56.8
+   },
+   "GET /dashboard/summary": {
+    "n": 40,
+    "mean_ms": 46.9,
+    "p50_ms": 45.1,
+    "p95_ms": 58.9,
+    "max_ms": 77.7
+   },
+   "GET /alerts": {
+    "n": 40,
+    "mean_ms": 16.4,
+    "p50_ms": 11.8,
+    "p95_ms": 44.7,
+    "max_ms": 55.6
+   },
+   "GET /machines/{id}/readings (10 min)": {
+    "n": 40,
+    "mean_ms": 11.9,
+    "p50_ms": 11.6,
+    "p95_ms": 16.4,
+    "max_ms": 17.1
+   },
+   "GET /reports/roi": {
+    "n": 40,
+    "mean_ms": 10.8,
+    "p50_ms": 9.9,
+    "p95_ms": 14.1,
+    "max_ms": 23.1
+   },
+   "GET /maintenance/history": {
+    "n": 40,
+    "mean_ms": 9.9,
+    "p50_ms": 9.7,
+    "p95_ms": 12.7,
+    "max_ms": 16.2
+   }
+  },
+  "concurrency": {
+   "users": 20,
+   "requests": 200,
+   "wall_s": 8.36,
+   "req_per_s": 23.9,
+   "n": 200,
+   "mean_ms": 197.0,
+   "p50_ms": 192.5,
+   "p95_ms": 307.0,
+   "max_ms": 391.0
+  },
+  "ingestion": {
+   "batches": 150,
+   "readings": 900,
+   "wall_s": 7.63,
+   "readings_per_s": 117.9,
+   "n": 150,
+   "mean_ms": 45.9,
+   "p50_ms": 45.1,
+   "p95_ms": 51.5,
+   "max_ms": 70.5
+  },
+  "reading_to_dashboard": {
+   "n": 40,
+   "mean_ms": 56.3,
+   "p50_ms": 54.7,
+   "p95_ms": 68.0,
+   "max_ms": 76.3
+  },
+  "health": {
+   "status": "ok",
+   "app": "PredictiveX",
+   "mqtt": {
+    "enabled": true,
+    "connected": true
+   },
+   "websocket_clients": 0,
+   "models_ready": true,
+   "ingestion": {
+    "received": 13917,
+    "stored": 13552,
+    "rejected_unknown": 307,
+    "dropped_inactive": 30,
+    "dropped_queue_full": 0,
+    "frames": 1432,
+    "errors": 0
+   }
+  }
+ },
+ "perf_before": {
+  "api": "http://localhost:8000",
+  "when": "2026-10-15T22:48:31",
+  "login_ms": 503.5,
+  "endpoints": {
+   "GET /machines": {
+    "n": 40,
+    "mean_ms": 102.8,
+    "p50_ms": 103.8,
+    "p95_ms": 129.0,
+    "max_ms": 255.5
+   },
+   "GET /dashboard/summary": {
+    "n": 40,
+    "mean_ms": 101.2,
+    "p50_ms": 94.9,
+    "p95_ms": 165.2,
+    "max_ms": 191.0
+   },
+   "GET /alerts": {
+    "n": 40,
+    "mean_ms": 20.9,
+    "p50_ms": 20.5,
+    "p95_ms": 28.6,
+    "max_ms": 32.6
+   },
+   "GET /machines/{id}/readings (10 min)": {
+    "n": 40,
+    "mean_ms": 37.0,
+    "p50_ms": 28.9,
+    "p95_ms": 84.6,
+    "max_ms": 149.0
+   },
+   "GET /reports/roi": {
+    "n": 40,
+    "mean_ms": 3047.8,
+    "p50_ms": 3068.4,
+    "p95_ms": 3594.3,
+    "max_ms": 3883.5
+   },
+   "GET /maintenance/history": {
+    "n": 40,
+    "mean_ms": 17.2,
+    "p50_ms": 16.2,
+    "p95_ms": 26.1,
+    "max_ms": 29.4
+   }
+  },
+  "concurrency": {
+   "users": 20,
+   "requests": 200,
+   "wall_s": 6.13,
+   "req_per_s": 32.6,
+   "n": 200,
+   "mean_ms": 354.8,
+   "p50_ms": 350.1,
+   "p95_ms": 491.1,
+   "max_ms": 678.0
+  },
+  "ingestion": {
+   "batches": 150,
+   "readings": 900,
+   "wall_s": 9.24,
+   "readings_per_s": 97.4,
+   "n": 150,
+   "mean_ms": 56.6,
+   "p50_ms": 55.3,
+   "p95_ms": 89.3,
+   "max_ms": 118.7
+  },
+  "reading_to_prediction": {
+   "n": 25,
+   "mean_ms": 130.1,
+   "p50_ms": 119.5,
+   "p95_ms": 217.7,
+   "max_ms": 269.5
+  },
+  "health": {
+   "status": "ok",
+   "app": "PredictiveX",
+   "mqtt": {
+    "enabled": true,
+    "connected": true
+   },
+   "websocket_clients": 0,
+   "models_ready": true,
+   "ingestion": {
+    "received": 119503,
+    "stored": 119479,
+    "rejected_unknown": 0,
+    "dropped_inactive": 12,
+    "dropped_queue_full": 0,
+    "frames": 21339,
+    "errors": 0
+   }
+  }
+ },
+ "ml": {
+  "anomaly": {
+   "model": "IsolationForest",
+   "features": [
+    "temperature_value",
+    "temperature_roll_mean",
+    "temperature_roll_std",
+    "temperature_rate",
+    "vibration_value",
+    "vibration_roll_mean",
+    "vibration_roll_std",
+    "vibration_rate",
+    "pressure_value",
+    "pressure_roll_mean",
+    "pressure_roll_std",
+    "pressure_rate",
+    "current_value",
+    "current_roll_mean",
+    "current_roll_std",
+    "current_rate",
+    "speed_value",
+    "speed_roll_mean",
+    "speed_roll_std",
+    "speed_rate",
+    "load_value",
+    "load_roll_mean",
+    "load_roll_std",
+    "load_rate"
+   ],
+   "label_definition": "anomalous = simulated health index >= 0.25",
+   "threshold_calibration": {
+    "lo": 0.39502713292265007,
+    "threshold": 0.4821582858733106,
+    "hi": 0.6689423515333149,
+    "severity_cuts": [
+     0.4821582858733106,
+     0.5444196410933121,
+     0.6066809963133135
+    ]
+   },
+   "test": {
+    "precision": 0.81545830202855,
+    "recall": 0.9932509723175474,
+    "f1": 0.8956162970603404,
+    "confusion_matrix": {
+     "tn": 20922,
+     "fp": 1965,
+     "fn": 59,
+     "tp": 8683
+    },
+    "support": {
+     "normal": 22887,
+     "anomalous": 8742
+    },
+    "detection_by_health_band": [
+     {
+      "health_from": 0.25,
+      "health_to": 0.4,
+      "frames": 2025,
+      "detected_fraction": 0.9708641975308642
+     },
+     {
+      "health_from": 0.4,
+      "health_to": 0.6,
+      "frames": 2221,
+      "detected_fraction": 1.0
+     },
+     {
+      "health_from": 0.6,
+      "health_to": 0.8,
+      "frames": 2026,
+      "detected_fraction": 1.0
+     },
+     {
+      "health_from": 0.8,
+      "health_to": 1.0,
+      "frames": 2470,
+      "detected_fraction": 1.0
+     }
+    ],
+    "false_alarm_rate_healthy": 0.014487179487179487
+   },
+   "hyperparameters": {
+    "algorithm": "IsolationForest",
+    "n_estimators": 200,
+    "max_samples": 1024,
+    "n_features": 24,
+    "train_rows": 51856,
+    "seed": 42,
+    "trained_at": "2026-09-19T08:36:40.893025+00:00"
+   },
+   "data": {
+    "source": "synthetic run-to-failure (ml/data_generation)",
+    "train": {
+     "runs": 310,
+     "healthy_runs": 60,
+     "degrading_runs": 200,
+     "sudden_runs": 50,
+     "frames": 106935,
+     "anomalous_frames": 29339
+    },
+    "val": {
+     "runs": 65,
+     "healthy_runs": 15,
+     "degrading_runs": 40,
+     "sudden_runs": 10,
+     "frames": 22554,
+     "anomalous_frames": 5862
+    },
+    "test": {
+     "runs": 95,
+     "healthy_runs": 20,
+     "degrading_runs": 60,
+     "sudden_runs": 15,
+     "frames": 31629,
+     "anomalous_frames": 8742
+    }
+   },
+   "training_seconds": 28.3,
+   "caveat": "Measured on held-out SIMULATED machines; not evidence of accuracy on real equipment.",
+   "evaluated_at": "2026-09-19T08:36:41.405665+00:00"
+  },
+  "rul_forest": {
+   "model": "RandomForestRegressor (window features)",
+   "features": [
+    "temperature_last",
+    "temperature_mean",
+    "temperature_std",
+    "temperature_slope",
+    "temperature_max",
+    "vibration_last",
+    "vibration_mean",
+    "vibration_std",
+    "vibration_slope",
+    "vibration_max",
+    "pressure_last",
+    "pressure_mean",
+    "pressure_std",
+    "pressure_slope",
+    "pressure_max",
+    "current_last",
+    "current_mean",
+    "current_std",
+    "current_slope",
+    "current_max",
+    "speed_last",
+    "speed_mean",
+    "speed_std",
+    "speed_slope",
+    "speed_max",
+    "load_last",
+    "load_mean",
+    "load_std",
+    "load_slope",
+    "load_max"
+   ],
+   "target": "RUL in frames, capped at 200 (healthy phase = cap)",
+   "validation": {
+    "mae_frames": 10.691943391404683,
+    "rmse_frames": 19.142243895180496,
+    "mae_hours": 5.3459716957023415,
+    "rmse_hours": 9.571121947590248,
+    "mae_frames_near_failure": 11.403876092053993,
+    "rmse_frames_near_failure": 15.606090843101466,
+    "n_eval": 21969,
+    "n_near_failure": 2593,
+    "hours_per_frame_assumed": 0.5
+   },
+   "test": {
+    "mae_frames": 11.946199339366254,
+    "rmse_frames": 20.912811417422176,
+    "mae_hours": 5.973099669683127,
+    "rmse_hours": 10.456405708711088,
+    "mae_frames_near_failure": 11.240178957470574,
+    "rmse_frames_near_failure": 15.584441801455801,
+    "n_eval": 30774,
+    "n_near_failure": 3836,
+    "hours_per_frame_assumed": 0.5
+   },
+   "naive_baselines_on_test": {
+    "predict_train_mean": {
+     "mae_frames": 55.68395865072346,
+     "rmse_frames": 65.75894214173393,
+     "mae_hours": 27.84197932536173,
+     "rmse_hours": 32.87947107086696,
+     "mae_frames_near_failure": 136.73443427342534,
+     "rmse_frames_near_failure": 137.60672170829875,
+     "n_eval": 30774,
+     "n_near_failure": 3836,
+     "hours_per_frame_assumed": 0.5
+    },
+    "predict_cap": {
+     "mae_frames": 43.400142977838435,
+     "rmse_frames": 78.78640732266756,
+     "mae_hours": 21.700071488919217,
+     "rmse_hours": 39.39320366133378,
+     "mae_frames_near_failure": 179.41840458811262,
+     "rmse_frames_near_failure": 180.08405883968516,
+     "n_eval": 30774,
+     "n_near_failure": 3836,
+     "hours_per_frame_assumed": 0.5
+    }
+   },
+   "hyperparameters": {
+    "algorithm": "RandomForestRegressor",
+    "n_estimators": 80,
+    "min_samples_leaf": 25,
+    "max_features": 0.5,
+    "max_depth": 20,
+    "train_rows": 52147,
+    "seed": 42,
+    "trained_at": "2026-09-19T08:44:22.476512+00:00",
+    "val_mae_frames": 10.691943391404683
+   },
+   "data": {
+    "source": "synthetic run-to-failure (ml/data_generation)",
+    "train": {
+     "runs": 310,
+     "healthy_runs": 60,
+     "degrading_runs": 200,
+     "sudden_runs": 50,
+     "frames": 106935,
+     "anomalous_frames": 29339
+    },
+    "val": {
+     "runs": 65,
+     "healthy_runs": 15,
+     "degrading_runs": 40,
+     "sudden_runs": 10,
+     "frames": 22554,
+     "anomalous_frames": 5862
+    },
+    "test": {
+     "runs": 95,
+     "healthy_runs": 20,
+     "degrading_runs": 60,
+     "sudden_runs": 15,
+     "frames": 31629,
+     "anomalous_frames": 8742
+    }
+   },
+   "training_seconds": 16.8,
+   "caveat": "Measured on held-out SIMULATED machines; not evidence of accuracy on real equipment.",
+   "evaluated_at": "2026-09-19T08:44:23.157104+00:00"
+  },
+  "rul_gru": {
+   "model": "GRU (Keras)",
+   "target": "RUL in frames, capped at 200",
+   "validation": {
+    "mae_frames": 9.488348007202148,
+    "rmse_frames": 19.216325759887695,
+    "mae_hours": 4.744174003601074,
+    "rmse_hours": 9.608162879943848,
+    "mae_frames_near_failure": 12.782130241394043,
+    "rmse_frames_near_failure": 16.663921356201172,
+    "n_eval": 10995,
+    "n_near_failure": 1296,
+    "hours_per_frame_assumed": 0.5
+   },
+   "test": {
+    "mae_frames": 10.388287544250488,
+    "rmse_frames": 21.301239013671875,
+    "mae_hours": 5.194143772125244,
+    "rmse_hours": 10.650619506835938,
+    "mae_frames_near_failure": 11.409646987915039,
+    "rmse_frames_near_failure": 15.616263389587402,
+    "n_eval": 30774,
+    "n_near_failure": 3836,
+    "hours_per_frame_assumed": 0.5
+   },
+   "hyperparameters": {
+    "algorithm": "GRU(48)+Dense(32)",
+    "window": 30,
+    "train_rows": 52147,
+    "seed": 42,
+    "loss": "Huber",
+    "trained_at": "2026-09-19T08:47:20.635929+00:00"
+   },
+   "epochs_run": 16,
+   "training_seconds": 181.2,
+   "caveat": "Measured on held-out SIMULATED machines; not evidence of accuracy on real equipment.",
+   "evaluated_at": "2026-09-19T08:47:24.738372+00:00"
+  }
+ },
+ "bench": {
+  "rul_cmapss_fd001": {
+   "dataset": "NASA C-MAPSS FD001",
+   "sensors_used": [
+    "s2",
+    "s3",
+    "s4",
+    "s6",
+    "s7",
+    "s8",
+    "s9",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s17",
+    "s20",
+    "s21"
+   ],
+   "rul_clip": 125,
+   "window": 30,
+   "model": "RandomForestRegressor",
+   "test": {
+    "mae_cycles": 9.600196812435422,
+    "rmse_cycles": 12.399535486169615,
+    "mae_cycles_uncapped_truth": 10.670196812435425,
+    "rmse_cycles_uncapped_truth": 13.664608884734054,
+    "nasa_score": 264.5491964958073,
+    "n_test_engines": 100
+   },
+   "training_seconds": 10.2,
+   "note": "Independent benchmark of the RUL method on a public dataset; not used by the live pipeline (different sensor set).",
+   "evaluated_at": "2026-10-09T06:45:52.238069+00:00"
+  },
+  "rul_cmapss_fd002": {
+   "dataset": "NASA C-MAPSS FD002",
+   "sensors_used": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "s9",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19",
+    "s20",
+    "s21"
+   ],
+   "rul_clip": 125,
+   "window": 30,
+   "model": "RandomForestRegressor",
+   "test": {
+    "mae_cycles": 13.55404667996944,
+    "rmse_cycles": 17.538299591760353,
+    "mae_cycles_uncapped_truth": 21.048255174177935,
+    "rmse_cycles_uncapped_truth": 29.951843861429854,
+    "nasa_score": 13394.302614130698,
+    "n_test_engines": 259
+   },
+   "training_seconds": 49.0,
+   "note": "Independent benchmark of the RUL method on a public dataset; not used by the live pipeline (different sensor set).",
+   "evaluated_at": "2026-10-09T06:46:47.111965+00:00"
+  },
+  "rul_cmapss_fd003": {
+   "dataset": "NASA C-MAPSS FD003",
+   "sensors_used": [
+    "s2",
+    "s3",
+    "s4",
+    "s6",
+    "s7",
+    "s8",
+    "s9",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s17",
+    "s20",
+    "s21"
+   ],
+   "rul_clip": 125,
+   "window": 30,
+   "model": "RandomForestRegressor",
+   "test": {
+    "mae_cycles": 9.540884660070166,
+    "rmse_cycles": 13.275738178318473,
+    "mae_cycles_uncapped_truth": 11.100884660070165,
+    "rmse_cycles_uncapped_truth": 14.952727171541248,
+    "nasa_score": 409.44238272698453,
+    "n_test_engines": 100
+   },
+   "training_seconds": 14.3,
+   "note": "Independent benchmark of the RUL method on a public dataset; not used by the live pipeline (different sensor set).",
+   "evaluated_at": "2026-10-09T06:47:06.291132+00:00"
+  },
+  "rul_cmapss_fd004": {
+   "dataset": "NASA C-MAPSS FD004",
+   "sensors_used": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "s9",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19",
+    "s20",
+    "s21"
+   ],
+   "rul_clip": 125,
+   "window": 30,
+   "model": "RandomForestRegressor",
+   "test": {
+    "mae_cycles": 14.146899798521494,
+    "rmse_cycles": 19.02633433692235,
+    "mae_cycles_uncapped_truth": 22.840448185618268,
+    "rmse_cycles_uncapped_truth": 30.524145820649743,
+    "nasa_score": 8992.977652854013,
+    "n_test_engines": 248
+   },
+   "training_seconds": 59.6,
+   "note": "Independent benchmark of the RUL method on a public dataset; not used by the live pipeline (different sensor set).",
+   "evaluated_at": "2026-10-09T06:48:12.284332+00:00"
+  },
+  "anomaly_metropt3": {
+   "dataset": "MetroPT-3 (real metro-train compressor, Feb-Aug 2020; CC BY 4.0)",
+   "labels": "4 documented failure periods (air leaks) from company reports; dataset itself is unlabelled",
+   "split": "train: before 2020-04-17 12:00:00 (healthy history only); test: after, nothing tuned on test",
+   "window": "10min",
+   "alarm_rule": "3 consecutive flagged windows",
+   "threshold_quantile_on_train": 0.995,
+   "n_train_windows": 9328,
+   "n_test_windows": 16185,
+   "features": 36,
+   "isolation_forest": {
+    "precision": 0.37265917602996257,
+    "recall": 0.796,
+    "f1": 0.5076530612244898,
+    "confusion_matrix": {
+     "tn": 14512,
+     "fp": 670,
+     "fn": 102,
+     "tp": 398
+    },
+    "support": {
+     "normal": 15182,
+     "anomalous": 500
+    },
+    "roc_auc": 0.9754459886707942,
+    "average_precision": 0.3899067982652966,
+    "events": [
+     {
+      "start": "2020-04-18 00:00:00",
+      "end": "2020-04-18 23:59:00",
+      "detected": true,
+      "first_alarm": "2020-04-18 00:40:00",
+      "lead_hours_before_failure_start": -0.6666666666666666
+     },
+     {
+      "start": "2020-05-29 23:30:00",
+      "end": "2020-05-30 06:00:00",
+      "detected": true,
+      "first_alarm": "2020-05-29 23:40:00",
+      "lead_hours_before_failure_start": -0.16666666666666666
+     },
+     {
+      "start": "2020-06-05 10:00:00",
+      "end": "2020-06-07 14:30:00",
+      "detected": true,
+      "first_alarm": "2020-06-05 10:20:00",
+      "lead_hours_before_failure_start": -0.3333333333333333
+     },
+     {
+      "start": "2020-07-15 14:30:00",
+      "end": "2020-07-15 19:00:00",
+      "detected": true,
+      "first_alarm": "2020-07-15 14:50:00",
+      "lead_hours_before_failure_start": -0.3333333333333333
+     }
+    ],
+    "events_detected": 4,
+    "false_alarms": 9,
+    "false_alarms_per_normal_day": 0.08536424713476486
+   },
+   "baseline_control_chart": {
+    "precision": 0.005481329222336417,
+    "recall": 0.032,
+    "f1": 0.00935946183094472,
+    "confusion_matrix": {
+     "tn": 12279,
+     "fp": 2903,
+     "fn": 484,
+     "tp": 16
+    },
+    "support": {
+     "normal": 15182,
+     "anomalous": 500
+    },
+    "roc_auc": 0.7905118561454354,
+    "average_precision": 0.07266289504162218,
+    "events": [
+     {
+      "start": "2020-04-18 00:00:00",
+      "end": "2020-04-18 23:59:00",
+      "detected": true,
+      "first_alarm": "2020-04-17 12:20:00",
+      "lead_hours_before_failure_start": 11.666666666666666
+     },
+     {
+      "start": "2020-05-29 23:30:00",
+      "end": "2020-05-30 06:00:00",
+      "detected": false,
+      "first_alarm": null,
+      "lead_hours_before_failure_start": null
+     },
+     {
+      "start": "2020-06-05 10:00:00",
+      "end": "2020-06-07 14:30:00",
+      "detected": false,
+      "first_alarm": null,
+      "lead_hours_before_failure_start": null
+     },
+     {
+      "start": "2020-07-15 14:30:00",
+      "end": "2020-07-15 19:00:00",
+      "detected": true,
+      "first_alarm": "2020-07-15 17:40:00",
+      "lead_hours_before_failure_start": -3.1666666666666665
+     }
+    ],
+    "events_detected": 2,
+    "false_alarms": 96,
+    "false_alarms_per_normal_day": 0.9105519694374917
+   },
+   "training_seconds": 12.8,
+   "note": "Separate model trained on real data; the live pipeline's default model is trained on simulated data.",
+   "evaluated_at": "2026-10-09T06:45:24.092887+00:00"
+  }
+ }
+}

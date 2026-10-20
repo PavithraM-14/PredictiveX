@@ -177,8 +177,14 @@ event-level numbers carry wide uncertainty. No remaining-useful-life result on r
 ## Tests
 
 ```bash
-cd backend && python -m pytest -q        # 37 tests; needs trained models for the ML/pipeline/e2e ones
+cd backend && python -m pytest -q        # 65 tests; needs trained models for the ML/pipeline/e2e ones
+cd frontend && npm test                  # 22 Vitest unit tests
+python backend/tests/e2e_roles.py        # 56 live role/security checks against the running stack
+python backend/tests/perf_check.py       # latency / concurrency / throughput against the running stack
+python docs/testing/ui_e2e.py            # 28 browser UI cases with screenshots (needs Chrome)
 ```
+
+The full test report with all cases, results and screenshots is in `docs/testing/PredictiveX_Test_Report.docx`.
 
 Covers authentication & RBAC, machine/sensor CRUD, ingestion (REST + MQTT parsing), preprocessing, both models, SHAP,
 risk engine, recommendations, alert de-duplication, maintenance logging, reports/CSV, and a full

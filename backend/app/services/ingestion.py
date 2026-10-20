@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable, Protocol
 
 from sqlalchemy import delete, insert
+from sqlalchemy.exc import IntegrityError
 
 from .. import database
 from ..config import Settings, get_settings
@@ -87,13 +88,29 @@ class IngestionService:
                 return
             batch, self._buffer = self._buffer, []
         try:
-            with database.SessionLocal() as db:
-                db.execute(insert(SensorReading), batch)
-                db.commit()
+            self._store(batch)
             self.stats["stored"] += len(batch)
+        except IntegrityError:
+            # a sensor/machine was deleted while its readings were in flight: keep everyone else's readings, drop only those
+            by_sensor: dict[int, list[dict]] = {}
+            for row in batch:
+                by_sensor.setdefault(row["sensor_id"], []).append(row)
+            for rows in by_sensor.values():
+                try:
+                    self._store(rows)
+                    self.stats["stored"] += len(rows)
+                except IntegrityError:
+                    self.stats["dropped_inactive"] += len(rows)
+            logger.warning("Dropped readings of sensors that no longer exist (batch of %d)", len(batch))
         except Exception:  # noqa: BLE001
             self.stats["errors"] += 1
             logger.exception("Failed to store %d readings", len(batch))
+
+    @staticmethod
+    def _store(rows: list[dict]) -> None:
+        with database.SessionLocal() as db:
+            db.execute(insert(SensorReading), rows)
+            db.commit()
 
     def reset_state(self) -> None:
         with self._lock:

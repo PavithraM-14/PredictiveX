@@ -1,0 +1,326 @@
+{
+ "chapters": [
+  {
+   "key": "CHAPTER 1",
+   "title": "Introduction"
+  },
+  {
+   "key": "CHAPTER 2",
+   "title": "Existing System and Proposed System"
+  },
+  {
+   "key": "CHAPTER 3",
+   "title": "System Analysis and Design"
+  },
+  {
+   "key": "CHAPTER 4",
+   "title": "Implementation"
+  },
+  {
+   "key": "CHAPTER 5",
+   "title": "Results and Testing"
+  },
+  {
+   "key": "CHAPTER 6",
+   "title": "Conclusion and Future Enhancement"
+  },
+  {
+   "key": "REFERENCES / BIBLIOGRAPHY",
+   "title": ""
+  },
+  {
+   "key": "APPENDICES (SOURCE CODE)",
+   "title": ""
+  }
+ ],
+ "sections": [
+  {
+   "key": "5.1 Project Overview",
+   "level": 2
+  },
+  {
+   "key": "5.2 Problem Statement",
+   "level": 2
+  },
+  {
+   "key": "5.3 Objectives of the Project",
+   "level": 2
+  },
+  {
+   "key": "5.4 Scope of the Project",
+   "level": 2
+  },
+  {
+   "key": "6.1 Existing System",
+   "level": 2
+  },
+  {
+   "key": "6.2 Limitations of the Existing System",
+   "level": 2
+  },
+  {
+   "key": "6.3 Proposed Solution",
+   "level": 2
+  },
+  {
+   "key": "6.4 Advantages of the Proposed System",
+   "level": 2
+  },
+  {
+   "key": "7.1 Hardware and Software Requirements",
+   "level": 2
+  },
+  {
+   "key": "7.2 System Architecture",
+   "level": 2
+  },
+  {
+   "key": "7.3 Module Description",
+   "level": 2
+  },
+  {
+   "key": "7.4 UML Diagrams / Data Flow Diagram",
+   "level": 2
+  },
+  {
+   "key": "7.5 Algorithm / Flowchart",
+   "level": 2
+  },
+  {
+   "key": "8.1 Implementation Details",
+   "level": 2
+  },
+  {
+   "key": "8.2 Module Implementation",
+   "level": 2
+  },
+  {
+   "key": "8.3 Tools and Technologies Used",
+   "level": 2
+  },
+  {
+   "key": "9.1 Screenshots and Outputs",
+   "level": 2
+  },
+  {
+   "key": "9.2 Testing and Validation",
+   "level": 2
+  },
+  {
+   "key": "9.3 Results and Discussion",
+   "level": 2
+  },
+  {
+   "key": "10.1 Conclusion",
+   "level": 2
+  },
+  {
+   "key": "10.2 Future Enhancements",
+   "level": 2
+  }
+ ],
+ "figures": [
+  {
+   "key": "Figure 3.1 ",
+   "title": "System architecture",
+   "id": "3.1"
+  },
+  {
+   "key": "Figure 3.2 ",
+   "title": "Deployment architecture",
+   "id": "3.2"
+  },
+  {
+   "key": "Figure 3.3 ",
+   "title": "Use case diagram",
+   "id": "3.3"
+  },
+  {
+   "key": "Figure 3.4 ",
+   "title": "Class diagram of the data entities",
+   "id": "3.4"
+  },
+  {
+   "key": "Figure 3.5 ",
+   "title": "Sequence diagram from sensor reading to alert",
+   "id": "3.5"
+  },
+  {
+   "key": "Figure 3.6 ",
+   "title": "Sequence diagram of a work order",
+   "id": "3.6"
+  },
+  {
+   "key": "Figure 3.7 ",
+   "title": "Entity-relationship diagram",
+   "id": "3.7"
+  },
+  {
+   "key": "Figure 3.8 ",
+   "title": "Level 1 data flow diagram",
+   "id": "3.8"
+  },
+  {
+   "key": "Figure 3.9 ",
+   "title": "State diagram of a work order",
+   "id": "3.9"
+  },
+  {
+   "key": "Figure 3.10 ",
+   "title": "Flowchart of the processing of a frame",
+   "id": "3.10"
+  },
+  {
+   "key": "Figure 3.11 ",
+   "title": "Flowchart of the alert-to-work-order workflow",
+   "id": "3.11"
+  },
+  {
+   "key": "Figure 5.1 ",
+   "title": "Login page",
+   "id": "5.1"
+  },
+  {
+   "key": "Figure 5.2 ",
+   "title": "Administrator dashboard",
+   "id": "5.2"
+  },
+  {
+   "key": "Figure 5.3 ",
+   "title": "Add machine form with type and location dropdowns",
+   "id": "5.3"
+  },
+  {
+   "key": "Figure 5.4 ",
+   "title": "Explainable alert with contributing sensors and action",
+   "id": "5.4"
+  },
+  {
+   "key": "Figure 5.5 ",
+   "title": "Create work order form",
+   "id": "5.5"
+  },
+  {
+   "key": "Figure 5.6 ",
+   "title": "Reports with the cost / ROI panel",
+   "id": "5.6"
+  },
+  {
+   "key": "Figure 5.7 ",
+   "title": "Model analytics and real-data benchmarks",
+   "id": "5.7"
+  },
+  {
+   "key": "Figure 5.8 ",
+   "title": "Engineer mobile application",
+   "id": "5.8"
+  }
+ ],
+ "tables": [
+  {
+   "key": "Table 1.1 ",
+   "title": "PredictiveX at a glance",
+   "id": "1.1"
+  },
+  {
+   "key": "Table 1.2 ",
+   "title": "Objectives and how they are met in PredictiveX",
+   "id": "1.2"
+  },
+  {
+   "key": "Table 2.1 ",
+   "title": "Comparison of the existing process and PredictiveX",
+   "id": "2.1"
+  },
+  {
+   "key": "Table 3.1 ",
+   "title": "Functional requirements",
+   "id": "3.1"
+  },
+  {
+   "key": "Table 3.2 ",
+   "title": "Software requirements",
+   "id": "3.2"
+  },
+  {
+   "key": "Table 3.3 ",
+   "title": "Minimum hardware requirements",
+   "id": "3.3"
+  },
+  {
+   "key": "Table 3.4 ",
+   "title": "Layers of the system",
+   "id": "3.4"
+  },
+  {
+   "key": "Table 3.5 ",
+   "title": "Main API routes",
+   "id": "3.5"
+  },
+  {
+   "key": "Table 3.6 ",
+   "title": "Main pages and routes",
+   "id": "3.6"
+  },
+  {
+   "key": "Table 3.7 ",
+   "title": "Summary of modules",
+   "id": "3.7"
+  },
+  {
+   "key": "Table 3.8 ",
+   "title": "Data requirements",
+   "id": "3.8"
+  },
+  {
+   "key": "Table 3.9 ",
+   "title": "Risk levels",
+   "id": "3.9"
+  },
+  {
+   "key": "Table 4.1 ",
+   "title": "Code size by folder",
+   "id": "4.1"
+  },
+  {
+   "key": "Table 4.2 ",
+   "title": "Libraries, frameworks and services",
+   "id": "4.2"
+  },
+  {
+   "key": "Table 4.3 ",
+   "title": "Run commands",
+   "id": "4.3"
+  },
+  {
+   "key": "Table 5.1 ",
+   "title": "Test cases and results",
+   "id": "5.1"
+  },
+  {
+   "key": "Table 5.2 ",
+   "title": "Summary of test results by area",
+   "id": "5.2"
+  },
+  {
+   "key": "Table 5.3 ",
+   "title": "Defects found during testing and their fixes",
+   "id": "5.3"
+  },
+  {
+   "key": "Table 5.4 ",
+   "title": "Model evaluation results",
+   "id": "5.4"
+  },
+  {
+   "key": "Table 5.5 ",
+   "title": "Performance results",
+   "id": "5.5"
+  },
+  {
+   "key": "Table 6.1 ",
+   "title": "Roadmap of future work",
+   "id": "6.1"
+  }
+ ]
+}

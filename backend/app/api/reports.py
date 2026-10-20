@@ -28,7 +28,7 @@ def _range(date_from, date_to):
     return start, end
 
 
-def _load(db: Session, machine_id, start, end, risk_level, alert_type):
+def _load(db: Session, machine_id, start, end, risk_level, alert_type, with_predictions: bool = True):
     pq = select(Prediction).where(Prediction.timestamp >= start, Prediction.timestamp <= end)
     aq = select(Alert).where(Alert.created_at >= start, Alert.created_at <= end)
     mq = select(MaintenanceLog).where(MaintenanceLog.created_at >= start, MaintenanceLog.created_at <= end)
@@ -40,7 +40,8 @@ def _load(db: Session, machine_id, start, end, risk_level, alert_type):
         aq = aq.where(Alert.severity == RISK_TO_ALERT.get(rl, "__none__"))
     if alert_type:
         aq = aq.where(Alert.alert_type == alert_type)
-    return (db.scalars(pq.order_by(Prediction.timestamp)).all(), db.scalars(aq.order_by(Alert.created_at)).all(),
+    preds = db.scalars(pq.order_by(Prediction.timestamp)).all() if with_predictions else []  # large table: skip when not needed
+    return (preds, db.scalars(aq.order_by(Alert.created_at)).all(),
             db.scalars(mq.order_by(MaintenanceLog.created_at)).all())
 
 
@@ -130,7 +131,7 @@ def roi(machine_id: int | None = None, date_from: datetime | None = None, date_t
     become unplanned failures, ...). Change the assumptions to match the plant; the defaults are placeholders.
     """
     start, end = _range(date_from, date_to)
-    _, alerts, maint = _load(db, machine_id, start, end, None, None)
+    _, alerts, maint = _load(db, machine_id, start, end, None, None, with_predictions=False)
     done = [m for m in maint if m.status == "completed"]
     pred_ids = [m.prediction_id for m in done if m.prediction_id]
     preds = {p.prediction_id: p for p in db.scalars(select(Prediction).where(Prediction.prediction_id.in_(pred_ids))).all()} if pred_ids else {}

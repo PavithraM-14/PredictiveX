@@ -1,0 +1,1777 @@
+               EASWARI ENGINEEING COLLEGE
+
+                       BONAFIDE CERTIFICATE
+
+
+Certified that this mini project report titled “MEDITRACK OS: SMART
+PHARMACY MANAGEMENT SYSTEM”is the Bonafide work of
+“SAIPRASHANTH T (310624104285)”, who carried out the project work under my
+supervision.
+
+
+
+
+HEAD OF THE DEPARTMENT                               SUPERVISOR
+Easwari Engineering College
+Dr.S.Cloudin                                         Easwari Engineering
+                                                     Ms.Swapna   Duggi College
+Ramapuram,  ChennaiCollege
+Easwari Engineering  - 600089                        Ramapuram,
+                                                     Easwari     ChennaiCollege
+                                                             Engineering - 600089
+Ramapuram, Chennai - 600089                          Ramapuram, Chennai - 600089
+                   EASWARI ENGINEEING COLLEGE
+
+                     Certificate of Viva-voce-Examination
+
+
+This is to certify that the Viva Voce Examination of the Project Work entitled “MediTrack
+OS: Smart Pharmacy Management System” submitted by Mr. Saiprashanth T
+(310624104285) in partial fulfillment of the requirements for the award of the degree of
+Bachelor of Engineering in Computer Science and Engineering was conducted on
+16.10.2026 in the Department of Computer Science and Engineering, Easwari Engineering
+College, Ramapuram – Chennai.
+
+
+
+
+                                                        Internal Examiner
+                                                        Ms. Swapna Duggi
+                                                        Easwari
+                                                        Date: Engineering College
+                                                        Ramapuram
+
+
+                                                        Date:
+                             ACKNOWLEDGEMENT
+
+We express our sincere gratitude to the Principal Dr. P. Deiva Sundari and the Management of our
+college for providing us with the opportunity to carry out this project work.
+
+We convey our heartfelt thanks to the Head of the Department, Department of Computer Science
+and Engineering, for the continuous encouragement and support.
+
+We are extremely thankful to our project guide Ms. Swapna Duggi, Department of Computer
+Science and Engineering, for valuable guidance, suggestions and motivation throughout the
+completion of this project.
+
+We would also like to extend our gratitude to all the faculty members of the Department of
+Computer Science and Engineering for their support.
+
+Finally, we thank our parents and friends for their constant encouragement and help during the
+course of this project.
+                            TABLE OF CONTENTS
+
+S. No.   Contents                                          Page No.
+
+  1      Abstract                                              i
+  2      List of Figures                                      ii
+  3      List of Tables                                       iii
+  4      List of Abbreviations                                iv
+  5      Chapter 1 – Introduction                             1
+         5.1    Project Overview                              1
+         5.2    Problem Statement                             2
+         5.3    Objectives of the Project                     2
+         5.4    Scope of the Project                          3
+  6      Chapter 2 – Existing System and Proposed System      5
+         6.1    Existing System                               5
+         6.2    Limitations of the Existing System            5
+         6.3    Proposed Solution                             5
+         6.4    Advantages of the Proposed System             6
+  7      Chapter 3 – System Analysis and Design               7
+         7.1   Hardware and Software Requirements             7
+         7.2    System Architecture                          8
+         7.3    Module Description                           10
+         7.4    UML Diagrams / Data Flow Diagram             14
+         7.5    Algorithm / Flowchart                        17
+  8      Chapter 4 – Implementation                          20
+         8.1    Implementation Details                       20
+         8.2    Module Implementation                        21
+         8.3    Tools and Technologies Used                  23
+  9      Chapter 5 – Results and Testing                     25
+         9.1   Screenshots and Outputs                       25
+         9.2    Testing and Validation                       29
+         9.3    Results and Discussion                       31
+ 10      Chapter 6 – Conclusion and Future Enhancement       32
+         10.1 Conclusion                                     32
+         10.2   Future Enhancements                          33
+ 11      References / Bibliography                           34
+ 12      Appendices (Source Code)                            35
+                                          ABSTRACT
+
+MediTrack OS is a smart pharmacy management system built as a single-page web application
+with React 19, Vite and Tailwind CSS. It uses Firebase Authentication and Cloud Firestore for
+sign-in and data, and Vercel serverless functions for clinical, compliance and tax checks. The
+system brings the daily work of a small retail pharmacy into one workspace: a medicine catalogue,
+batch and expiry tracking, prescription reading, billing, and supplier, staff, notification and report
+pages.
+
+The project addresses four problems of independent pharmacies: expired stock that is found too
+late, unsafe combinations of medicines, slow and error-prone prescription entry, and separate paper
+records for Schedule H drugs and tax. To solve them, stock is tracked by batch and placed in 90, 60
+and 30 day expiry tiers that are recalculated every time the data is loaded (first expiry, first out).
+Every cart and prescription is checked pair by pair against 25 drug interaction rules, each with a
+severity, a mechanism and a clinical action. Prescription images and supplier documents are read
+with the Google Gemini model, with retry, caching and an offline fallback, and quantities are
+calculated from the dose and the number of days. Billing applies a 12% GST split into CGST and
+SGST, offers cash, card and UPI payment with a QR code, prompts for the doctor's registration
+number when a Schedule H drug is present, and issues a digital invoice that can be sent by
+WhatsApp. Each pharmacy's data is kept under its own user path and protected by Firestore
+security rules.
+
+The business rules were tested by calling the project's own functions and serverless endpoints
+directly. All 22 test cases passed, covering the quantity calculation, the expiry tiers, the interaction
+engine, the tax audit and compliance endpoints, the API guard and the bill totals. The interaction
+rules are a teaching-level, keyword-based set and need clinical review before real use, and some
+features, such as live WhatsApp and payment gateway connections, are prepared but not
+connected.
+
+Keywords: pharmacy management, drug-drug interaction, expiry management, FEFO, GST,
+Schedule H, React, Firebase.
+
+
+
+
+                                                 i
+                                LIST OF FIGURES
+
+FIGURE                                                         PAGE
+         TITLE
+NO.                                                            NO.
+
+  3.1    System architecture                                     9
+  3.2    Use case diagram                                        14
+
+  3.3    Class diagram                                           15
+
+  3.4    Sequence diagram of a sale                              16
+  3.5    Level 1 data flow diagram                               17
+
+  3.6    Dispensing workflow (flowchart of a sale)               17
+  3.7    Flowchart of expiry tier classification                 18
+
+  5.1    Login page with Firebase and Google sign-in             25
+  5.2    Dashboard with performance metrics and expiry tiers     26
+
+  5.3    Medicines catalogue with search, filters and import     26
+
+  5.4    Retail POS and GST billing counter                      27
+  5.5    Tax invoice with GST split and UPI QR code              27
+
+  5.6    New prescription form with AI scan option               28
+  5.7    Expiry Management with 90/60/30 day tiers               28
+
+
+
+
+                                             ii
+                                  LIST OF TABLES
+
+TABLE                                                          PAGE
+         TITLE
+NO.                                                            NO.
+
+  1.1    MediTrack OS at a glance                                2
+  1.2    Objectives and how they are met in MediTrack OS         3
+
+  2.1    Comparison of the existing process and MediTrack OS     6
+
+  3.1    Functional requirements                                 7
+  3.2    Software requirements                                   8
+
+  3.3    Minimum hardware requirements                           8
+  3.4    Layers of the system                                    9
+
+  3.5    Public API routes                                       10
+  3.6    Main pages and routes                                   11
+
+  3.7    Summary of modules                                      13
+
+  3.8    Data requirements                                       13
+  3.9    Expiry tiers                                            14
+
+  3.10   Entity summary                                          15
+  4.1    Reusable interface components                           21
+
+  4.2    Code size by folder                                     21
+  4.3    Libraries, frameworks and services                      24
+
+  4.4    Development tools                                       24
+
+  4.5    Run commands                                            24
+  5.1    Test cases and results                                  29
+
+  5.2    Summary of test results by area                         30
+  6.1    Roadmap of future work                                  33
+
+
+
+
+                                           iii
+                 LIST OF ABBREVIATIONS
+
+ABBREVIATION   EXPANSION
+
+AI             Artificial Intelligence
+API            Application Programming Interface
+
+CGST           Central Goods and Services Tax
+
+CORS           Cross-Origin Resource Sharing
+CSV            Comma-Separated Values
+
+DDI            Drug-Drug Interaction
+DFD            Data Flow Diagram
+
+FEFO           First Expiry, First Out
+
+GST            Goods and Services Tax
+GSTIN          Goods and Services Tax Identification Number
+
+HTTP           Hypertext Transfer Protocol
+JSX            JavaScript XML
+
+OTC            Over the Counter
+POS            Point of Sale
+
+QR             Quick Response
+
+REST           Representational State Transfer
+SGST           State Goods and Services Tax
+
+SHA            Secure Hash Algorithm
+TSV            Tab-Separated Values
+
+UI             User Interface
+UML            Unified Modeling Language
+
+UPI            Unified Payments Interface
+
+
+
+
+                                         iv
+                                       CHAPTER 1
+                                     INTRODUCTION
+
+1.1 Project Overview
+MediTrack OS is a smart pharmacy management system. A pharmacist signs in and gets one
+workspace for the things a pharmacy does every day: adding and finding medicines, receiving
+batches, checking expiry dates, reading prescriptions, billing a customer, ordering from suppliers
+and looking at reports. Each task has its own page, and all pages share one navigation bar, one
+colour theme and one notification bell.
+
+The application is a single-page web app written in JavaScript with React 19. Routing is handled
+by React Router, forms by React Hook Form with Zod validation, icons by Lucide, pop-up
+messages by Sonner, and styling by Tailwind CSS 4. Vite builds and serves the project. Data is
+stored in Firebase Firestore, sign-in uses Firebase Authentication (email and password, and
+Google), and charts and QR codes are drawn in the browser.
+
+Three ideas set the project apart from a simple stock list:
+
+    Clinical safety. Before medicines are handed over, the cart or prescription is compared pair by
+    pair against 25 interaction rules.
+    Expiry first. Stock is tracked by batch and expiry date, and items are escalated in 90, 60 and
+    30 day tiers following the first-expiry-first-out (FEFO) idea.
+    Regulatory records. Schedule H drugs trigger a prescription check and a register entry, and
+    every bill carries a 12% GST split into CGST and SGST.
+
+India has a very large retail pharmacy network, and most shops are small. A shop owner who must
+also check interactions, watch expiry dates and keep Schedule H records has little time for any of
+it. Software that does these checks quietly in the background can prevent real harm: a nitrate sold
+together with sildenafil, or warfarin together with fluconazole, is dangerous, and the pharmacist is
+the last person who can stop it. The project was also a chance to work on a large, realistic code
+base: a multi-page React application, cloud database rules, serverless functions, an AI service with
+retries and a fallback, and a data import pipeline for public brand data.
+
+
+
+
+                                                 1
+                                 Table 1.1 MediTrack OS at a glance
+             Item                                                Detail
+
+ Project name              MediTrack OS (repository name MEDIOS)
+
+ Type                      Web application with serverless and REST back-end services
+
+ Users                     Chief pharmacist, pharmacists, trainees
+
+ Front end                 React 19, Vite 8, Tailwind CSS 4, React Router 7
+
+ Data                      Firebase Firestore (per-user scope), optional MongoDB through Express
+ Authentication            Firebase email and password, Google sign-in
+
+ AI                        Google Gemini (prescription and document reading, category detection, insights)
+ Hosting                   Vercel (client and serverless functions), Firebase (rules and indexes)
+
+ Code size                 About 33,400 lines of JavaScript and JSX in 100 source files
+
+
+1.2 Problem Statement
+A typical independent pharmacy still depends on paper registers, a basic billing program and the
+pharmacist's memory. This causes problems that are well known in the trade:
+
+  1. Expired stock. Strips that pass their expiry date are written off. Without a warning system,
+     they are found only during a shelf check.
+  2. Unsafe combinations. A customer may be given two medicines that should not be taken
+     together. Checking this by hand for every bill is not realistic during a busy hour.
+  3. Slow, error-prone prescriptions. Medicines on a handwritten prescription must be typed in
+     one by one, matched to stock and counted from the dose and the number of days.
+  4. Compliance paperwork. Schedule H drugs need the doctor's registration number and a
+     register entry, and every invoice must show the tax split correctly.
+  5. Scattered information. Suppliers, staff, batches and sales are kept in different books, so
+     reports take hours.
+
+The system therefore has to keep stock by batch, warn about expiry early, check interactions before
+dispensing, turn prescriptions into bills quickly and produce the records without extra typing.
+
+1.3 Objectives of the Project
+The objectives of the project, and the part of the system that meets each of them, are listed below.
+
+      Maintain a medicine catalogue with brand, generic name, category, price, stock, rack and
+      schedule.
+      Track batches and expiry dates and classify them into Critical, Warning, Review and Safe
+      tiers.
+
+
+
+                                                  2
+     Check every cart and prescription for dangerous drug-drug interactions and show a severity
+     and an action.
+     Read prescription images and supplier documents with AI and match the medicines to stock.
+     Bill customers with a 12% GST split (6% CGST and 6% SGST), accept UPI, card and cash,
+     and issue a digital invoice.
+     Record Schedule H dispensing and validate the doctor registration number and GSTIN.
+     Keep every pharmacy's data separate so that one account never sees another's records.
+     Provide notifications of expiry, stock, prescription, order and system types.
+
+                       Table 1.2 Objectives and how they are met in MediTrack OS
+          Objective                                     How it is met in MediTrack OS
+
+ Stock and catalogue           Medicines page, inventory service, 505-item starter catalogue
+
+ Expiry control                Expiry page with FEFO tiers, Batches page, recycle bin
+
+ Clinical safety               checkDrugInteractions with 25 rules and a risk summary
+ Prescription speed            Prescription scanner, Gemini reader, quantity calculator
+
+ Billing and tax               Billing page, GST totals, UPI QR code, invoice number
+
+ Compliance                    Schedule H register, /api/clinical/compliance, /api/billing/audit
+
+ Data separation               User-scoped Firestore paths and security rules
+ Alerts                        Notification bell and Notifications page
+
+
+1.4 Scope of the Project
+The project covers the pharmacist-facing application: sign-in, stock, batches, expiry, prescriptions,
+billing, suppliers, staff, notifications, reports and settings, together with the serverless endpoints for
+interaction, compliance and tax checks.
+
+Inside the scope
+     Medicine, batch, supplier, pharmacist and prescription management.
+     Barcode scanning with the device camera or an uploaded image.
+     AI reading of prescriptions and purchase documents, with an offline fallback.
+     Interaction checking, Schedule H checking and GST invoicing.
+     WhatsApp invoice and refill reminder dispatch through a gateway service.
+     Per-user data separation and active session tracking.
+
+Outside the scope of this version
+     Connection to a real WhatsApp Business account or a payment gateway (the code prepares the
+     messages and the UPI link).
+
+
+
+                                                    3
+    Automatic purchase orders sent to suppliers; the Shipments and AI Forecast pages are marked
+    Coming Soon.
+    A legally certified interaction database; the 25 rules are a teaching-level rule set and need
+    clinical review before real use.
+    Integration with hospital information systems.
+
+Organisation of the report
+    Chapter 1 introduces the project, the problem, the objectives and the scope.
+    Chapter 2 describes the existing way of working and the proposed system.
+    Chapter 3 gives the requirements, the architecture, the modules, the UML and data flow
+    diagrams, and the algorithms.
+    Chapter 4 explains the implementation, the modules in code and the tools used.
+    Chapter 5 presents the screenshots, the testing carried out and a discussion of the results.
+    Chapter 6 concludes the work and lists future enhancements.
+    The report ends with the references and the appendices (project structure and code excerpts).
+
+
+
+
+                                                4
+                            CHAPTER 2
+              EXISTING SYSTEM AND PROPOSED SYSTEM
+
+2.1 Existing System
+In a conventional pharmacy the work is done as follows:
+
+    Stock is counted on shelves and written in a register; batch and expiry details are read from the
+    strip.
+    Expiry is checked on a monthly round, so some items are found after they have expired.
+    The pharmacist relies on experience to notice a bad combination.
+    Prescriptions are read by eye and each medicine is typed into a billing program.
+    Schedule H sales are written by hand in a register, and tax invoices are made in a separate
+    program.
+    Supplier and staff details live in different notebooks or spreadsheets.
+
+The rules behind this work are fixed by law. The Drugs and Cosmetics Rules, 1945 place
+prescription-only drugs in Schedule H and Schedule H1 and require records of their sale [1]. The
+GST system uses a 15-character GSTIN for every registered supplier and a prescribed tax invoice
+[2]. Because the existing process meets these rules by hand, it reacts after the fact: it costs time at
+the counter, loses money on expired stock and leaves room for dispensing errors.
+
+2.2 Limitations of the Existing System
+  1. Late expiry detection. A monthly shelf check cannot warn about an item before its date
+    passes.
+  2. No interaction safety net. A dangerous pair of medicines is noticed only if the pharmacist
+     happens to remember it.
+  3. Slow prescription entry. Every medicine and its quantity are typed and counted by hand.
+  4. Paper compliance. Schedule H registers and tax invoices are produced separately and can
+    disagree with each other.
+  5. Scattered records. Stock, suppliers, staff and sales are in different books, so reports take
+    hours and cannot be trusted.
+  6. No data separation or history. Paper books and shared spreadsheets give no per-user access
+     control and no record of who changed what.
+
+2.3 Proposed Solution
+MediTrack OS replaces the separate tools with one application. The same cart that is billed is also
+checked for interactions and tested for Schedule H. Expiry tiers are recalculated every time the
+data is loaded.
+
+                                                5
+                      Table 2.1 Comparison of the existing process and MediTrack OS
+          Aspect                   Existing system                         MediTrack OS
+
+ Expiry                   Monthly manual check              Live 90/60/30 day tiers
+
+ Interactions             Pharmacist's memory               25 rules checked on every cart
+
+ Prescription entry       Manual typing                     Image reading with AI and stock matching
+
+ Schedule H               Paper register                    Automatic prompt and register entry
+
+ Tax invoice              Separate program                  12% GST split on the same bill
+
+ Reports                  Compiled by hand                  Reports and Analytics pages
+
+
+How the proposed system works
+  1. The pharmacist signs in; the app opens the user's own data scope.
+  2. Medicines and batches are added by hand, by barcode scan, by CSV-style import or by
+     document reading.
+  3. For a sale, medicines are searched and added to the cart; the cart is checked for interactions
+    and Schedule H items.
+  4. Totals, GST and the payment method are chosen, and an invoice number is generated.
+  5. Stock is reduced for each medicine sold and a sale record is saved.
+  6. Notifications and reports show the new stock and expiry position.
+
+2.4 Advantages of the Proposed System
+    Safety checks run on every bill without extra effort.
+    Expiry losses fall because near-expiry stock is shown first.
+    Prescription entry is faster and quantities are calculated from the dose and duration.
+    Records for Schedule H and tax are created from the same data.
+    A new account starts with clean data and cannot see another pharmacy's records.
+    Interaction, compliance and tax checks are also exposed as HTTP endpoints that other tools
+    can call.
+    Interactions, expiry, billing and prescriptions are in one place, with Indian brand names (Dolo,
+    Ecosprin, Clopilet and so on) understood by the rules.
+
+
+
+
+                                                     6
+                                CHAPTER 3
+                        SYSTEM ANALYSIS AND DESIGN
+
+3.1 Hardware and Software Requirements
+
+Functional requirements
+The functional requirements that the implemented system meets are listed in Table 3.1.
+
+                                    Table 3.1 Functional requirements
+   ID                                           Requirement                                   Priority
+
+  FR-01    Registration and login with Firebase Authentication (email and password, Google)    High
+
+  FR-02    Per-user data isolation under /users/{userId} with Firestore security rules         High
+
+  FR-03    Medicine catalogue with search, filters, barcode scan and smart import              High
+
+  FR-04    Batch-level stock tracking with supplier and expiry date                            High
+
+  FR-05    Expiry tiers (Expired, Critical, Warning, Review, Safe) and recycle bin             High
+
+  FR-06    Drug interaction check with 25 rules and severity grades                            High
+
+  FR-07    Billing with medicine search, multiple carts and barcode scan                       High
+
+  FR-08    GST computation (12% split into 6% CGST and 6% SGST)                                High
+
+  FR-09    Payment modes: cash, card and UPI (QR code)                                         High
+
+  FR-10    Invoice number generation, print option and WhatsApp dispatch                      Medium
+
+  FR-11    Schedule H prompt, doctor registration check and register entry                     High
+
+  FR-12    Prescription entry, AI scan, stock check, substitutes and quantity calculation     Medium
+
+  FR-13    Supplier and pharmacist management                                                 Medium
+
+  FR-14    Notifications by type and priority                                                 Medium
+
+  FR-15    Day-end cash register and Z-report totals                                          Medium
+  FR-16    Reports and analytics with CSV export                                              Medium
+
+  FR-17    Serverless endpoints for interactions, compliance and tax audit                    Medium
+
+
+Non-functional requirements
+    Performance. Static imports avoid chunk errors, and catalogue search is scored in memory.
+    Portability. Any modern browser works, and the app is deployed on Vercel.
+    Maintainability. Services, utilities, components and pages are in separate folders.
+    Usability. Every list has a search, a status filter and an empty state, and a colour always comes
+    with a word.
+
+
+
+
+                                                       7
+Feasibility
+    Technical. React, Vite and Firebase are mature and free to start with. Serverless functions
+    need no server to maintain.
+    Economic. The free tiers of Firebase and Vercel are enough for a prototype; the AI key is
+    optional.
+    Operational. The layout follows common dashboard patterns, so staff need little training.
+
+Software requirements
+
+                                  Table 3.2 Software requirements
+             Item                                           Requirement
+
+ Operating system          Windows, macOS or Linux
+
+ Browser                   Any current version of Chrome, Edge, Firefox or Safari
+ Runtime                   Node.js and npm (to build and run the project)
+
+ Cloud accounts            Firebase project (Authentication and Firestore); Vercel account for deployment
+
+ Optional services         Google Gemini API key; MongoDB for the Express server; WhatsApp gateway
+
+
+Hardware requirements
+
+                            Table 3.3 Minimum hardware requirements
+             Item                                             Minimum
+
+ Processor                 Dual-core, 2 GHz
+
+ Memory                    4 GB RAM
+
+ Storage                   1 GB free
+
+ Camera                    Optional, for barcode and prescription scanning
+
+ Network                   Internet connection for Firebase, Gemini and Vercel
+
+
+3.2 System Architecture
+MediTrack OS is a client-centred application. The React client talks directly to Firebase for sign-in
+and data, calls Vercel serverless functions for clinical and compliance checks, and calls Google
+Gemini and a WhatsApp gateway when those features are used. An Express server with MongoDB
+provides the same entities as a conventional REST API. Figure 3.1 shows the overall architecture
+and Table 3.4 lists its layers.
+
+
+
+
+                                                 8
+                                    Figure 3.1 System architecture
+
+                                     Table 3.4 Layers of the system
+           Layer                         Contents                                     Role
+
+ Presentation layer      src/pages/, src/components/, Tailwind       Screens, forms, modals and cards
+
+ State layer             AuthContext, ThemeContext,                  Manages the signed-in user, theme and
+                         ScanContext                                 scan results
+
+ Services layer          *FirebaseService.js, api.js, aiService.js   Data access, AI integration and
+                                                                     WhatsApp
+
+ Utilities layer         drugInteractionChecker.js,                  Business rules and drug interaction
+                         inventoryDeduction.js                       checks
+
+ Cloud data layer        Firebase Authentication, Firestore          User accounts and per-user data
+                                                                     collections
+
+ Serverless API layer    api/*.js on Vercel                          Interaction, compliance, tax-audit and
+                                                                     WhatsApp endpoints
+
+ REST API server layer   server/index.js, Mongoose                   Optional REST backend with
+                                                                     MongoDB
+
+
+Data separation
+Every record path is stored under the signed-in user's own /users/{userId}/{collection}/{docId}.
+The helper getUserCollectionRef builds this path, and the Firestore rule for /users/{userId} allows
+read and write only when request.auth.uid equals the user id. Local storage keys carry the same
+suffix.
+
+
+
+                                                    9
+API gateway
+The serverless functions pass through a shared guard, _auth.js, which sets security headers
+(nosniff, frame deny, XSS protection, referrer policy), adds rate-limit headers (120 requests per
+minute), answers pre-flight requests and checks a bearer token, an X-MediTrack-Key header or a
+known client origin. The public routes are given in Table 3.5.
+
+                                       Table 3.5 Public API routes
+               Public route                     Function                        Purpose
+
+ /api/health                         health.js                 Gateway and microservice status
+
+ /api/clinical/interactions          interactions.js           Drug interaction evaluation
+
+ /api/clinical/compliance            compliance.js             Schedule H and prescription audit
+
+ /api/billing/audit                  audit.js                  GSTIN format and tax arithmetic audit
+
+ /api/whatsapp                       whatsapp.js               WhatsApp message dispatch
+
+
+Design principles
+     The pharmacist should see a warning before an unsafe action, not after it.
+     Every list has a search, a status filter and an empty state.
+     A colour always comes with a word (Critical, Warning, Safe).
+     Business rules live in utility files so that pages stay short.
+
+3.3 Module Description
+The application is divided into the modules described below. Table 3.6 maps each page to its route
+and Table 3.7 summarises the modules.
+
+
+
+
+                                                    10
+                                     Table 3.6 Main pages and routes
+              Route                    Page                                     Purpose
+
+ /login, /signup           Login                        Sign in, register, Google sign-in
+
+ /dashboard                Dashboard                    Stock and expiry cards, quick actions
+
+ /medicines                Medicines                    Catalogue, stock editing, barcode scan, smart
+                                                        import
+ /billing                  Billing                      Point of sale, GST invoice, Schedule H, WhatsApp
+
+ /prescriptions            Prescriptions                List, add, scan and track status
+
+ /batches                  Batches                      Batch number, quantity, expiry, supplier
+
+ /expiry                   Expiry Management            90/60/30 day tiers and recycle bin
+
+ /suppliers                Suppliers                    Supplier list, details, statistics
+
+ /pharmacists              Pharmacists                  Staff, roles, shifts
+
+ /reports, /analytics      Reports and Analytics        Sales, top medicines, performance
+
+ /notifications            Notifications                Expiry, stock, prescription and system alerts
+
+ /settings, /profile       Settings and Profile         Pharmacy details, AI key, sessions
+
+
+Authentication module
+The login page offers email and password, registration, Google sign-in and a password reset.
+authService calls Firebase and translates error codes into messages such as "Invalid email or
+password". AuthContext keeps the user, creates a profile document and starts the session tracker.
+ProtectedRoute sends any visitor without a user to /login.
+
+Dashboard module
+The dashboard shows stat cards and the expiry tiers. Clicking a tier opens the matching expiry list.
+The quick actions open the add-medicine form, the scanner, a new prescription or POS billing.
+
+Medicines module
+The catalogue page lists medicines with brand, generic name, category, stock, price and schedule.
+A medicine can be created by hand, from the 505-item starter catalogue or by Smart Import, which
+reads a document and matches each line to the stock. The barcode scanner works with the camera,
+a torch switch and an uploaded image.
+
+Billing module
+Billing is the largest page (3,368 lines). The pharmacist searches the catalogue, adds items to one
+of several carts, chooses a payment method and finishes the sale. The page shows interaction alerts
+above the cart, asks for doctor details when a Schedule H item is present, builds a UPI QR code
+and sends the invoice. It also contains the day-end cash register, the Z-report totals and the refill
+reminder list.
+
+
+                                                   11
+Prescription module
+A prescription holds patient and doctor details, a diagnosis and a list of medicines with dosage,
+frequency, duration and instructions. The scanner reads an image and fills the form. For each
+medicine the app checks stock, lists substitutes if needed and calculates the quantity to deduct.
+
+Batch and expiry modules
+The Batches page stores number, quantity, expiry date and supplier with a status of Active,
+Expiring Soon or Expired. The Expiry page evaluates the date of each item every time it loads, so
+the tier is never stale. Removed items go to a recycle bin with a reason and the value that was at
+risk, and can be restored.
+
+Supplier and pharmacist modules
+Suppliers have a code, contact person, GST number, licence, status, rating and payment terms, and
+can be filled from a catalogue of about 8,200 suppliers. Pharmacists have a licence, role (Chief
+Pharmacist, Senior Pharmacist, Pharmacist, Trainee, Intern), shift and status.
+
+Notification module
+Notifications have a type (expiry, stock, prescription, order, system), a priority from low to critical,
+a colour and a link. The bell in the navigation bar shows unread items, and the Notifications page
+filters and clears them.
+
+Settings module
+Settings keep the personal profile, pharmacy details (name, licence number, GST number, address,
+timing), notification switches, the UPI id and the AI key. The AI key can be locked with a
+passcode, and active device sessions can be listed and revoked.
+
+
+
+
+                                                12
+                                       Table 3.7 Summary of modules
+           Module                      Pages                                       What it does
+
+ Authentication          Login, ForgotPassword                  Registers and signs in users, resets passwords
+
+ Dashboard               Dashboard                              Displays summary cards and expiry tiers
+
+ Medicines               Medicines                              Manages the medicine catalogue, scanning and
+                                                                import
+
+ Billing                 Billing                                Handles carts, drug checks, GST, payment and
+                                                                invoices
+
+ Prescriptions           Prescriptions,                         Manages prescriptions and stock deduction
+                         PrescriptionDetail
+
+ Batches                 Batches                                Maintains batch records
+
+ Expiry                  ExpiryManagement                       Manages FEFO expiry tiers and the recycle bin
+
+ Suppliers and staff     Suppliers, Pharmacists                 Manages supplier and staff records
+ Reports                 Reports, Analytics                     Sales and stock reports, CSV export
+
+ Notifications           Notifications, NotificationBell        Alerts for expiry, stock and prescriptions
+
+ Settings                Settings, Profile                      Pharmacy details, UPI id, AI key, sessions
+
+
+Data requirements
+The main entities and their important fields are given in Table 3.8, and the expiry tiers used by the
+system in Table 3.9.
+
+                                         Table 3.8 Data requirements
+         Entity                                                 Important fields
+
+ Medicine              code, name, brand, generic, category, mrp, price, stock, reorderLevel, batch, rack,
+                       schedule, expiry, gst
+
+ Batch                 id, medicineName, batchNumber, quantity, expiryDate, supplier, status
+
+ Prescription          patient details, doctor name and registration, diagnosis, medicines, status
+
+ Sale                  invoiceNumber, items, subtotal, tax, discount, total, paymentMethod, status
+
+ Supplier              code, name, contact, GST, licence, status, rating, paymentTerms
+
+ Pharmacist            id, name, licence, role, shift, status
+
+ Notification          type, title, message, priority, read, link
+
+ RecycleBin            originalId, itemType, medicineName, atRiskValue, deletedAt, reason
+
+
+
+
+                                                      13
+                                       Table 3.9 Expiry tiers
+            Tier            Days left (from)              Days left (to)            Colour
+
+ Expired                      Less than 0                       -          Red
+
+ Critical                          0                            30         Rose
+
+ Warning                          31                            60         Amber
+
+ Review                           61                            90         Yellow
+
+ Safe                        More than 90                       -          Emerald
+
+
+3.4 UML Diagrams / Data Flow Diagram
+
+Use case diagram
+The use case diagram in Figure 3.2 shows what a pharmacist can do. The pharmacist is the main
+actor, and the AI service and the interaction engine act as supporting systems.
+
+
+
+
+                                    Figure 3.2 Use case diagram
+
+Class diagram
+The application uses functions and modules more than classes, so the diagram in Figure 3.3 shows
+the main data entities and how they relate. A Medicine has many Batches and is supplied by one
+Supplier; a Sale contains many Medicine lines and may refer to a Prescription. The entities are
+summarised in Table 3.10.
+
+
+
+
+                                               14
+                                       Figure 3.3 Class diagram
+
+                                      Table 3.10 Entity summary
+            Entity                                          Responsibility
+
+ Medicine                Catalogue item with price, stock, schedule and supplier
+
+ Batch                   Stock lot with number, quantity and expiry
+
+ Supplier                Source of medicines and batches
+
+ Prescription            Doctor's order with a list of medicines
+
+ Sale                    Invoice with items, GST total and payment method
+
+ Pharmacist              Staff member who dispenses and signs in
+
+ Notification            Alert created from expiry, stock or prescription events
+
+
+Sequence diagram
+The sequence in Figure 3.4 follows one sale from the first search to the stock update.
+
+
+
+
+                                                  15
+                                Figure 3.4 Sequence diagram of a sale
+
+  1. The pharmacist searches for a medicine; the page scores catalogue matches and shows the best
+     twelve.
+  2. Each added item is sent to the interaction engine together with the rest of the cart.
+  3. Alerts are shown with severity, mechanism and action; the pharmacist can dismiss an alert.
+  4. When the pharmacist confirms the sale, the invoice number is created and the sale is saved in
+    Firestore.
+  5. Stock is deducted and the invoice can be sent by WhatsApp.
+
+Data flow diagram
+Figure 3.5 is the level 1 data flow diagram. The pharmacist is the only external entity. Five
+processes read and write three data stores: users and sessions, medicines and batches, and sales and
+prescriptions.
+
+
+
+
+                                                16
+                              Figure 3.5 Level 1 data flow diagram
+
+
+3.5 Algorithm / Flowchart
+
+Dispensing workflow
+A sale follows a fixed sequence of checks, shown in Figure 3.6. The workflow is applied to every
+bill.
+
+
+
+
+                       Figure 3.6 Dispensing workflow (flowchart of a sale)
+
+
+
+
+                                             17
+Expiry tier classification
+Figure 3.7 is the flowchart used to place a batch in a tier. It is evaluated each time the expiry list is
+loaded.
+
+
+
+
+                             Figure 3.7 Flowchart of expiry tier classification
+
+Algorithms
+
+  Algorithm 1: Drug interaction check for a cart
+   1. If the cart has fewer than two items, return an empty alert list.
+   2. For every pair of items (i, j) with i < j, lower-case the name and generic name of both medicines.
+   3. Find the drug class of each item by testing whether the text contains a listed generic or brand word.
+   4. For each of the 25 rules, test the two classes in either order; if a rule matches, add an alert with its
+      id, severity, mechanism, clinical action and message.
+   5. Return the alerts; the risk tier is CRITICAL if any alert is critical, otherwise HIGH, MODERATE
+      or LOW.
+
+
+
+
+                                                     18
+Algorithm 2: Quantity to dispense from a prescription line
+ 1. If the line already has a positive quantity, return it.
+ 2. Find units per day: add the numbers of a pattern such as 1-0-1, or map BD, TDS and QID to 2, 3
+    and 4; otherwise use 1.
+ 3. Read the duration: days as given, weeks multiplied by 7, months multiplied by 30; default 5 days.
+ 4. Return units per day multiplied by days (10 if the product is not positive).
+
+
+Algorithm 3: Bill totals
+ 1. subtotal = sum of line totals, rounded to two decimals.
+ 2. totalGst = 12% of subtotal; CGST = SGST = totalGst / 2.
+ 3. grandTotal = round(subtotal + totalGst).
+ 4. If any item has a schedule other than OTC, ask for the doctor's registration number before the sale
+    is saved.
+
+
+
+
+                                                    19
+                                      CHAPTER 4
+                                   IMPLEMENTATION
+
+4.1 Implementation Details
+MediTrack OS is a Vite and React project. main.jsx mounts the application, and App.jsx declares
+the routes inside an ErrorBoundary and a ScanProvider. Public routes are /login, /signup and
+/forgot-password; every other route is wrapped in ProtectedRoute. Pages are imported statically so
+that deployments do not fail with chunk loading errors.
+
+The implementation follows five ideas:
+
+    Service layer. Pages never talk to Firebase directly. api.js exposes suppliersAPI,
+    medicinesAPI, prescriptionsAPI, batchesAPI, pharmacistsAPI, salesAPI and notificationsAPI,
+    each calling a *FirebaseService.
+    Per-user scope. userScope.js builds Firestore paths and local storage keys from the signed-in
+    user's id.
+    Rule files. The drug interaction rules, expiry tiers and quantity calculation are plain functions
+    in utils and can be tested without a screen.
+    AI with fallback. Gemini is used when a key exists; otherwise a built-in reader and a local
+    category rule list are used.
+    Serverless checks. Clinical, compliance and tax checks are also available as HTTP endpoints.
+
+Development approach
+The application grew page by page. Authentication and the layout came first, then the medicines
+and batches pages, then expiry, prescriptions and billing. The service layer now reads and writes
+through Firebase, so the app works without running a server, and the Express server remains for
+direct REST access. Serverless endpoints and the Postman collection were added last to expose the
+clinical rules to other systems.
+
+
+
+
+                                              20
+Reusable interface parts
+
+                              Table 4.1 Reusable interface components
+             Block                              File                               Used for
+
+ Navigation bar          components/dashboard/Navbar.jsx               Menu, search, theme, profile
+
+ Notification bell       components/dashboard/NotificationBell.jsx     Unread alerts
+
+ Stat and metric cards   StatCard.jsx, MetricCard.jsx                  Numbers with trend
+
+ Modals                  AddMedicineModal, AddBatchModal,              Create and edit forms
+                         AddSupplierModal
+
+ Scanner                 BarcodeScanner.jsx, PrescriptionScanner.jsx   Camera and image input
+
+ QR code                 QRCodeSVG.jsx                                 UPI payment code
+
+ Empty and loading       EmptyState.jsx, Skeleton.jsx                  Lists with no data, loading
+ states
+
+ Error boundary          ErrorBoundary.jsx                             Prevents a blank screen after an
+                                                                       error
+
+
+Code size
+
+                                    Table 4.2 Code size by folder
+
+                Folder                                  Role                             Lines
+
+ src/pages                     Screens                                                   12,800
+
+ src/components                Shared parts                                               8,700
+
+ src/services                  Data and AI access                                         5,100
+
+ src/utils                     Business rules                                             2,200
+
+ server                        Express and Mongoose                                       2,500
+
+ api                           Serverless functions                                       600
+
+
+4.2 Module Implementation
+The key functions of the modules are explained below.
+
+Drug interaction check (drugInteractionChecker.js)
+Medicines are grouped into classes such as NITRATE, PDE5_INHIBITOR, BLOOD_THINNER,
+AZOLE_ANTIFUNGAL, NSAID, STATIN and MACROLIDE. Each class is a list of generic and
+Indian brand names (for example Ecosprin, Clopilet, Manforce). matchDrugClass lowercases the
+medicine name and generic and tests whether it contains any listed word. checkDrugInteractions
+loops over every pair in the cart and tests it with checkPair, which works in either order. A
+matching rule pushes an alert with an id, severity, mechanism, clinical action, title and a message.
+There are 25 rules: 8 CRITICAL, 12 HIGH and 5 MODERATE. getClinicalRiskSummary counts
+
+
+                                                  21
+the alerts by severity and returns a tier: CRITICAL if any critical alert exists, otherwise HIGH,
+then MODERATE, else LOW.
+
+ const rNitratePde5 = checkPair(DRUG_CLASSES.NITRATE, DRUG_CLASSES.PDE5_INHIBITOR);
+ if (rNitratePde5.match) {
+   alerts.push({
+     id: `ddi-nitrate-pde5-${i}-${j}`,
+     severity: "CRITICAL",
+     mechanism: "Synergistic cGMP accumulation causing profound systemic vasodilation",
+     clinicalAction: "Absolute Contraindication. Do NOT dispense concurrently.",
+     title: "Fatal Hypotension Risk",
+   });
+ }
+
+
+Quantity from the prescription (inventoryDeduction.js)
+calculateMedicineQuantity turns a frequency and a duration into the number of units to dispense. A
+frequency such as 1-0-1 is summed to two a day; text such as BD, TDS or QID is mapped to 2, 3 or
+4. The duration is read in days, weeks (times 7) or months (times 30), and the product is returned.
+For 1-0-1 for 5 days the result is 10 tablets.
+
+Stock check and substitutes
+checkMedicineStock finds the medicine by name, by the first word or by full name and returns
+IN_STOCK, LOW_STOCK, OUT_OF_STOCK or NOT_FOUND. findSubstitutes looks for in-
+stock medicines with the same generic or adds a shortage to the reorder list.
+deductPrescriptionInventory and deductCartFromInventory subtract the sold quantities.
+
+Expiry tiers (expiryData.js, expiryStore.js)
+calculateStatus measures the days between today and the expiry date and returns a status and
+colour. loadExpiryItems recalculates this each time the list is loaded so that stored values never go
+stale, and computeExpiryStats totals the items and the value at risk for each tier.
+
+ export const calculateStatus = (expiryDate) => {
+    const diffDays = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0)   return { status: "Expired", daysLeft: diffDays, color: "red" };
+    if (diffDays <= 30) return { status: "Critical", daysLeft: diffDays, color: "rose" };
+    if (diffDays <= 60) return { status: "Warning", daysLeft: diffDays, color: "amber" };
+    if (diffDays <= 90) return { status: "Review",   daysLeft: diffDays, color: "yellow" };
+    return { status: "Safe", daysLeft: diffDays, color: "emerald" };
+ };
+
+
+Billing totals and search (Billing.jsx)
+Catalogue search gives each medicine a score: 100 if the name starts with the text, 90 for the
+brand, 80 and 70 for word matches, 60 for generic matches, 50 for batch and 40 or 30 for partial
+matches, and the twelve best are shown. Totals apply a 12% GST that is split into 6% CGST and
+6% SGST, and the grand total is rounded. A cart that contains any item whose schedule is not OTC
+triggers the Schedule H prompt, and checkDrugInteractions(cart) runs whenever the cart changes.
+
+
+
+
+                                               22
+ const totals = useMemo(() => {
+   const subtotal = Math.round(cart.reduce((a, it) => a + (Number(it.total) || 0), 0) * 100)
+ / 100;
+   const totalGst = Math.round(subtotal * 0.12 * 100) / 100;
+   const cgst = Math.round((totalGst / 2) * 100) / 100;
+   const sgst = Math.round((totalGst / 2) * 100) / 100;
+   return { subtotal, cgst, sgst, totalGst, grandTotal: Math.round(subtotal + totalGst) };
+ }, [cart]);
+
+
+UPI payment code
+The page builds a standard UPI link of the form upi://pay?pa=<id>&pn=<name>&am=
+<amount>&cu=INR&tn=<note> from the UPI id saved in Settings and shows it as a QR code that
+GPay, PhonePe or Paytm can scan.
+
+Prescription reading (aiService.js)
+parsePrescriptionImage first checks for a Gemini key. Without one it uses the built-in reader and
+reports progress messages. With a key it fingerprints the file for a cache lookup, converts the image
+to base64, and tries the configured models in a retry loop with a timeout. mapError converts
+failures into readable messages. parseMedicineDocument does the same for supplier invoices and
+stock lists, and extractMedicinesHeuristic finds medicine lines in plain text.
+
+Serverless compliance check (api/compliance.js)
+The function checks that the doctor registration number has at least four characters when a
+Schedule H drug is present, masks the patient phone number, and returns a list of passed, failed or
+warning checks with an audit reference.
+
+Tax audit (api/audit.js)
+The function tests the GSTIN against a 15-character pattern, recalculates 12% GST and the grand
+total, accepts a variance of up to 2 rupees and returns a signature string.
+
+Session tracking (sessionManager.js)
+It detects the browser, operating system and device type from the user agent, writes a session
+document in Firestore and lets the user revoke another device from Settings.
+
+Server routes (server/index.js)
+The Express server provides list, statistics, create, update and delete routes for suppliers,
+medicines, prescriptions, batches, pharmacists, sales and notifications, plus recycle bin, analytics,
+authentication, settings and profile routes. A prescription update to dispensed also updates stock.
+
+4.3 Tools and Technologies Used
+The libraries and services used are listed in Table 4.3. The design follows the official guidance of
+React [5], Vite [6], Firebase Firestore security rules [4] and Vercel serverless functions [7], and
+Gemini is called through its public API [3].
+
+
+                                                23
+                                Table 4.3 Libraries, frameworks and services
+                   Item                                                   Purpose
+
+React 19, React Router 7                   Interface and routing
+
+Vite 8                                     Development server and build
+
+Tailwind CSS 4, PostCSS                    Styling
+
+React Hook Form, Zod                       Forms and validation
+
+Firebase 12 (Auth, Firestore)              Sign-in and data
+@google/generative-ai                      Gemini prescription reading and insights
+
+html5-qrcode                               Camera and image barcode scanning
+
+Papa Parse                                 Reading the brand master TSV and CSV data
+
+Axios                                      HTTP client for the REST server
+
+Lucide React, Sonner                       Icons and toasts
+
+Node.js, Express 4, Mongoose 8             Optional REST server with MongoDB
+Vercel Functions                           Interaction, compliance, audit and health endpoints
+
+Postman                                    API test collection
+
+Git and GitHub                             Version control
+
+                                        Table 4.4 Development tools
+                   Tool                                                   Purpose
+Visual Studio Code                         Writing code
+
+ESLint                                     Static checks (npm run lint)
+
+Browser developer tools                    Debugging and network inspection
+
+npm run dev                                Starts the server and client together with concurrently
+
+                                         Table 4.5 Run commands
+                Command                                               What it does
+npm run dev                                Runs the Express server and the Vite client together
+
+npm run build                              Builds the client for production
+
+npm run lint                               Runs ESLint
+
+npm run add-medicine "Dolo"                Adds a medicine from the brand master to the inventory file
+npm run seed (in server)                   Fills MongoDB with sample data
+
+
+
+
+                                                     24
+                                     CHAPTER 5
+                                 RESULTS AND TESTING
+
+5.1 Screenshots and Outputs
+Figures 5.1 to 5.7 show the main screens of the running application. They were captured on a
+newly created account, so the lists are empty; this also shows the empty states and the clean start
+that each account gets.
+
+
+
+
+                          Figure 5.1 Login page with Firebase and Google sign-in
+
+
+
+
+                                                 25
+Figure 5.2 Dashboard with performance metrics and expiry tiers
+
+
+
+
+ Figure 5.3 Medicines catalogue with search, filters and import
+
+
+
+
+                            26
+    Figure 5.4 Retail POS and GST billing counter
+
+
+
+
+Figure 5.5 Tax invoice with GST split and UPI QR code
+
+
+
+
+                       27
+Figure 5.6 New prescription form with AI scan option
+
+
+
+
+Figure 5.7 Expiry Management with 90/60/30 day tiers
+
+
+
+
+                      28
+5.2 Testing and Validation
+The logic of MediTrack OS lives in plain functions and serverless handlers, so it can be tested
+without a browser. A test script, run_tests.mjs, loads the project's own source files and calls them
+directly with Node.js. It does not copy the logic: it imports drugInteractionChecker.js,
+expiryData.js and the serverless handlers audit.js, compliance.js and interactions.js, and extracts
+calculateMedicineQuantity from inventoryDeduction.js. The serverless handlers are called with a
+mock request and response object. For every case the expected result was written from the
+specification first and then compared with the actual output. The test was run on 16 October 2026
+with Node.js v22.
+
+22 test cases were run. They cover the prescription quantity calculation, the expiry tiers, the
+interaction engine, the tax audit and compliance endpoints, the API guard and the bill totals. The
+expiry cases use dates relative to the day of the run so that they stay valid. The cases and their
+results are in Table 5.1.
+
+                                         Table 5.1 Test cases and results
+ No.      Function / endpoint               Input               Expected result          Actual result   Result
+
+  1    calculateMedicineQuantity   Frequency 1-0-1,            10                 10                      Pass
+                                   duration 5 days
+
+  2    calculateMedicineQuantity   Frequency TDS,              21                 21                      Pass
+                                   duration 1 week
+
+  3    calculateMedicineQuantity   Frequency BD, duration      60                 60                      Pass
+                                   1 month
+
+  4    calculateStatus             Expiry date 20 days         Critical           Critical                Pass
+                                   ahead
+
+  5    calculateStatus             Expiry date 45 days         Warning            Warning                 Pass
+                                   ahead
+
+  6    calculateStatus             Expiry date 75 days         Review             Review                  Pass
+                                   ahead
+
+  7    calculateStatus             Expiry date 120 days        Safe               Safe                    Pass
+                                   ahead
+
+  8    calculateStatus             Expiry date yesterday       Expired            Expired                 Pass
+
+  9    checkDrugInteractions       Sorbitrate + Manforce       CRITICAL alert     CRITICAL                Pass
+
+ 10    checkDrugInteractions       Acitrom + Fluconazole       Alert raised       CRITICAL                Pass
+
+ 11    checkDrugInteractions       One medicine only           No alert           0 alerts                Pass
+
+ 12    checkDrugInteractions       Dolo 650 + Vitamin C        No alert           0 alerts                Pass
+                                   (unrelated)
+
+ 13    getClinicalRiskSummary      Sorbitrate + Manforce       Tier CRITICAL      riskTier CRITICAL, 1    Pass
+                                                                                  alert
+
+ 14    POST /api/billing/audit     Subtotal 1000, total        GST 120, valid,    GST 120, gstin true,    Pass
+                                   1120, valid GSTIN           math OK            math true
+
+ 15    POST /api/billing/audit     Malformed GSTIN             GSTIN invalid      gstin false             Pass
+
+
+                                                          29
+ No.        Function / endpoint                Input                   Expected result            Actual result         Result
+
+ 16      POST /api/billing/audit      Subtotal 1000, wrong         Math invalid            math false                      Pass
+                                      total 1200
+
+ 17      POST                         Schedule H, no doctor        compliant = false       compliant false                 Pass
+         /api/clinical/compliance     registration
+
+ 18      POST                         Schedule H, registration     compliant = true,       compliant true, +91             Pass
+         /api/clinical/compliance     TN-12345                     phone masked            ******3210
+
+ 19      POST                         Sorbitrate + Manforce        HTTP 200,               HTTP 200, CRITICAL              Pass
+         /api/clinical/interactions                                CRITICAL alert
+
+ 20      handleSecurityAndCors        Request with no key or       HTTP 401                HTTP 401                        Pass
+                                      token
+
+ 21      handleSecurityAndCors        Request with valid           HTTP 200                HTTP 200                        Pass
+                                      gateway key
+
+ 22      Totals (Billing.jsx          Cart subtotal 1000           GST 120, CGST           GST 120, CGST 60,               Pass
+         formula)                                                  60, SGST 60, total      SGST 60, total 1120
+                                                                   1120
+
+
+Table 5.2 summarises the results by area.
+
+                                      Table 5.2 Summary of test results by area
+                          Area                                   Cases                   Passed                   Failed
+
+ Prescription                                                     3                        3                        0
+
+ Expiry                                                           5                        5                        0
+
+ Interaction                                                      5                        5                        0
+ Tax audit                                                        3                        3                        0
+
+ Compliance                                                       2                        2                        0
+
+ Interaction API                                                  1                        1                        0
+
+ API guard                                                        2                        2                        0
+ Billing                                                          1                        1                        0
+
+ Total                                                            22                      22                        0
+
+
+Scope of the testing
+       The tests check the business rules and the HTTP endpoints. They do not exercise the screens,
+       the Firebase services, the Gemini reader or WhatsApp dispatch, which need a live account and
+       keys; those parts were checked by using the running application (Section 5.1).
+       The interaction cases check representative pairs; they do not cover all 25 rules one by one.
+       The API guard cases check that a request with no credentials is refused and one with the
+       gateway key is accepted. They do not show that the guard is a strong security control (see
+       Section 5.3).
+
+
+
+                                                           30
+5.3 Results and Discussion
+All 22 of 22 test cases passed. The prescription quantity function gave 10 units for 1-0-1 over 5
+days, 21 for TDS over one week and 60 for BD over one month. The five expiry tiers were
+assigned correctly for dates 20, 45, 75 and 120 days ahead and for a date that had passed. A nitrate
+(Sorbitrate) with a PDE-5 inhibitor (Manforce) raised a CRITICAL alert and a risk tier of
+CRITICAL, the anticoagulant Acitrom with fluconazole also raised an alert, and unrelated or single
+medicines raised none. The tax audit accepted a bill of 1,000 with a total of 1,120, rejected a
+malformed GSTIN and rejected a wrong total, and the compliance check failed a Schedule H sale
+without a doctor registration number and passed it with one while masking the patient phone
+number.
+
+Discussion
+    Safety. The interaction engine works as designed for the rule pairs tested, and the alert carries
+    the mechanism and the action, which is what a pharmacist needs at the counter. Because
+    matching is by keyword, a brand missing from a class list will not be recognised; the lists
+    therefore need to grow with the catalogue.
+    Compliance and tax. The 12% GST split and the Schedule H check give the same result in
+    the bill, the audit endpoint and the compliance endpoint, which supports the aim of producing
+    all records from one set of data.
+    Expiry. Recalculating the tier at load time means the status can never be out of date, at the
+    cost of a small calculation for each item.
+    Limitations found. The serverless guard accepts any key of eight characters or more and
+    returns fixed rate-limit values, so it is not a real authentication or limiting system. The
+    repository does not yet contain an automated test suite; the script used here should be added to
+    it and extended to the screens and the Firebase services.
+
+
+
+
+                                                 31
+                          CHAPTER 6
+              CONCLUSION AND FUTURE ENHANCEMENT
+
+6.1 Conclusion
+MediTrack OS shows that one application can cover the full counter-to-shelf workflow of a
+pharmacy while adding safety checks that are usually missing from small shops. Stock, batches
+and expiry are tracked together; every cart is checked against 25 interaction rules; prescriptions can
+be read from an image and turned into quantities; and each bill carries the GST split and Schedule
+H details that the rules ask for. Per-user data scopes and Firestore rules keep each pharmacy's data
+private, and the serverless endpoints make the clinical and compliance checks available to other
+tools. The functions behind these features were tested directly and all 22 test cases passed.
+
+Achievements
+    A complete multi-page React application with a service layer and shared components.
+    A 25-rule interaction engine with severity, mechanism and action for each rule.
+    FEFO expiry tiers with value at risk and a recycle bin.
+    AI prescription and document reading with retry, cache and an offline fallback.
+    GST billing, UPI QR code, Schedule H register and WhatsApp messaging hooks.
+    Serverless endpoints and a Postman collection for the clinical, compliance and audit checks.
+
+Limitations
+    The interaction rules are keyword based and cover 25 pairs; they do not replace a licensed
+    clinical database.
+    The serverless guard accepts any key of eight characters or more and returns fixed rate-limit
+    values, so it is not a real authentication or limiting system.
+    In the Express server a login creates an account if none exists and the token is a placeholder
+    string, so that server must not be exposed as it is.
+    Some sample records and fallback prescriptions are generated for demonstration.
+    The Shipments and AI Forecast pages are placeholders.
+    The test script covers the rule files and endpoints only; the repository has no automated test
+    suite yet.
+
+What we learned
+The project taught us to organise a large front end into pages, services and utilities, to write
+security rules for a cloud database, to design around an AI service that may fail, and to express
+pharmacy and tax rules as small, testable functions.
+
+
+
+
+                                                32
+6.2 Future Enhancements
+    Replace the keyword rules with a licensed interaction database and add dose and age checks.
+    Add real authentication tokens, server-side verification and genuine rate limiting to the API
+    gateway.
+    Connect a real WhatsApp Business account and a payment gateway.
+    Build the Shipments page and automatic purchase orders from the reorder list.
+    Implement the AI Forecast page using sales history to predict demand.
+    Add the test script to the repository and extend it with end-to-end tests for the screens and the
+    billing flow.
+    Add role-based access for chief pharmacist, staff and trainee accounts.
+    Provide an offline mode with background sync for areas with poor connectivity.
+    Support regional languages for patient messages and printed labels.
+
+                                  Table 6.1 Roadmap of future work
+       Phase                              Work                                      Result
+
+1. Safety           Licensed interaction data, dose checks           Reliable clinical alerts
+2. Security         Server-side tokens, rate limiting, roles         Safe multi-user access
+
+3. Testing          Unit and end-to-end tests                        Fewer regressions
+4. Supply           Shipments and purchase orders                    Faster restocking
+
+5. Intelligence     Demand forecast                                  Less overstock and fewer stock-
+                                                                     outs
+6. Reach            Offline mode, regional languages                 Use in more shops
+
+
+
+
+                                                  33
+                       REFERENCES / BIBLIOGRAPHY
+
+[1] Central Drugs Standard Control Organisation. Drugs and Cosmetics Act and Rules. https://cdsc
+     o.gov.in/opencms/opencms/en/Acts-and-rules/
+
+[2] Goods and Services Tax Council. GST portal. https://www.gst.gov.in/
+
+[3] Google. Gemini API documentation. https://ai.google.dev/gemini-api/docs
+
+[4] Firebase. Cloud Firestore security rules. https://firebase.google.com/docs/firestore/security/get-
+     started
+
+[5] React documentation. https://react.dev/
+
+[6] Vite documentation. https://vite.dev/
+
+[7] Vercel. Functions documentation. https://vercel.com/docs/functions
+
+[8] Source code: MediTrack OS (MEDIOS). https://github.com/saiprashanth2410/MEDIOS
+
+
+
+
+                                               34
+                                     APPENDICES
+                                     (Source Code)
+
+                              Source code and project structure
+                       Repository: github.com/saiprashanth2410/MEDIOS
+
+1. Project Structure
+ MEDIOS/
+ |-- index.html, vite.config.js, vercel.json, package.json
+ |-- firebase.json, firestore.rules, firestore.indexes.json
+ |-- api/                (Vercel serverless functions)
+ |   |-- _auth.js, health.js, interactions.js
+ |   `-- compliance.js, audit.js, whatsapp.js
+ |-- server/             (Express + MongoDB)
+ |   |-- index.js, seed.js
+ |   `-- models/ (Medicine, Batch, Prescription, Sale, Supplier,
+ |                Pharmacist, Notification, RecycleBin, Setting, AuthLog)
+ |-- scripts/            (add-medicine.js, buildCatalog.js)
+ |-- public/data/        (BrandMaster.tsv, suppliers.tsv, catalog JSON)
+ |-- postman/            (API test collections)
+ `-- src/
+     |-- App.jsx, main.jsx
+     |-- pages/      (Login, Dashboard, Medicines, Billing, Prescriptions,
+     |                Batches, ExpiryManagement, Suppliers, Pharmacists,
+     |                Reports, Analytics, Notifications, Settings, Profile)
+     |-- components/ (auth, batches, dashboard, expiry, medicines,
+     |                prescriptions, scanner, settings, suppliers, ui)
+     |-- context/    (AuthContext, ThemeContext, ScanContext)
+     |-- services/   (api, authService, aiService, *FirebaseService)
+     |-- utils/      (drugInteractionChecker, inventoryDeduction,
+     |                expiryStore, sessionManager, userScope)
+     `-- config/     (firebase.js, version.js)
+
+
+2. Package Installation
+ npm install                  # client dependencies
+ cd server && npm install     # optional Express server
+ npm run dev                  # runs server and client together
+ npm run build                # production build
+
+
+3. Firebase Connection (src/config/firebase.js)
+ import { initializeApp } from "firebase/app";
+ import { getAuth, GoogleAuthProvider } from "firebase/auth";
+ import { getFirestore } from "firebase/firestore";
+
+ export const app = initializeApp(firebaseConfig);
+ export const auth = getAuth(app);
+ export const googleProvider = new GoogleAuthProvider();
+ googleProvider.setCustomParameters({ prompt: "select_account" });
+ export const db = getFirestore(app);
+
+
+4. MongoDB Connection (server/index.js)
+ const PORT = process.env.PORT || 5001;
+ const MONGODB_URI =
+   process.env.MONGODB_URI || "mongodb://localhost:27017/meditrack";
+
+
+
+                                             35
+5. Environment Variables
+ VITE_API_URL=/api
+ VITE_GEMINI_API_KEY=<optional Gemini key>
+ VITE_FIREBASE_AUTH_DOMAIN=meditrackos.firebaseapp.com
+ VITE_FIREBASE_PROJECT_ID=meditrackos
+ MONGODB_URI=mongodb://localhost:27017/meditrack
+ ALLOWED_ORIGIN=<optional custom domain>
+
+
+6. Medicine Model (server/models/Medicine.js)
+ const medicineSchema = new mongoose.Schema({
+   code: { type: String, index: true },
+   name: { type: String, required: true, index: true },
+   brand: { type: String, default: "" },
+   category: { type: String, default: "Pharmaceutical" },
+   generic: { type: String, default: "" },
+   mrp: { type: Number, default: 0 },
+   price: { type: Number, default: 0 },
+   gst: { type: Number, default: 12 },
+   stock: { type: Number, default: 0 },
+   reorderLevel: { type: Number, default: 10 },
+   batch: { type: String, default: "" },
+   schedule: { type: String, default: "H" },
+   expiry: { type: String, default: "" },
+ }, { timestamps: true });
+
+
+7. Sale Model (server/models/Sale.js)
+ const saleSchema = new mongoose.Schema({
+   invoiceNumber: { type: String, required: true, unique: true },
+   prescriptionId: { type: String, default: "" },
+   patientName: { type: String, default: "Walk-in Customer" },
+   items: { type: [saleItemSchema], default: [] },
+   subtotal: Number, tax: Number, discount: Number, total: Number,
+   paymentMethod: { type: String, enum: ["Cash", "Card", "UPI", "Net Banking"] },
+   status: { type: String, enum: ["Completed", "Refunded", "Cancelled"] },
+ }, { timestamps: true });
+
+
+8. Authentication Service (src/services/authService.js)
+ import {
+   signInWithEmailAndPassword, createUserWithEmailAndPassword,
+   signInWithPopup, signOut, updateProfile,
+ } from "firebase/auth";
+
+ switch (err?.code) {
+   case "auth/invalid-credential":
+     return "Invalid email or password.";
+   case "auth/email-already-in-use":
+     return "An account with this email already exists.";
+   case "auth/weak-password":
+     return "Password should be at least 6 characters.";
+ }
+
+
+
+
+                                             36
+9. ProtectedRoute (src/components/auth/ProtectedRoute.jsx)
+ export default function ProtectedRoute({ children }) {
+   const auth = useAuth();
+   let user = auth?.user;
+   const location = useLocation();
+   if (!user) {
+     const saved = localStorage.getItem("meditrack_user");
+     if (saved) user = JSON.parse(saved);
+   }
+   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+   return children;
+ }
+
+
+10. User-Scoped Firestore Paths (src/utils/userScope.js)
+ export function getUserCollectionRef(db, collectionName) {
+   return collection(db, "users", getUserScopeId(), collectionName);
+ }
+ export function getUserDocRef(db, collectionName, docId) {
+   return doc(db, "users", getUserScopeId(), collectionName, docId);
+ }
+
+
+11. Firestore Rules (firestore.rules)
+ match /users/{userId} {
+   allow read: if isOwner(userId);
+   allow create: if isOwner(userId) && isValidUser(request.resource.data);
+   allow delete: if false;
+   match /{allSubcollections=**} {
+     allow read, write: if isOwner(userId);
+   }
+ }
+ function isValidMedicine(data) {
+   return data.keys().hasAll(['name', 'category', 'stock', 'price']) &&
+     data.stock is number && data.stock >= 0 &&
+     data.price is number && data.price >= 0;
+ }
+
+
+12. Quantity Calculation (src/utils/inventoryDeduction.js)
+ let perDay = 1;
+ const freq = String(med.frequency || "").trim();
+ if (freq.includes("-")) {
+   const sum = freq.split("-").map((p) => Number(p.trim()) || 0)
+                   .reduce((a, b) => a + b, 0);
+   if (sum > 0) perDay = sum;
+ } else if (/bd|bid|twice/i.test(freq)) perDay = 2;
+ else if (/tds|tid|thrice/i.test(freq)) perDay = 3;
+ else if (/qid|4 times/i.test(freq)) perDay = 4;
+ // days: "5 days" -> 5, "2 weeks" -> 14, "1 month" -> 30
+ return perDay * days;
+
+
+13. Stock Check (src/utils/inventoryDeduction.js)
+ const stock = Number(matched.stock) || 0;
+ if (stock <= 0) return { status: "OUT_OF_STOCK", availableStock: 0, requestedQty };
+ if (stock < requestedQty)
+   return { status: "LOW_STOCK", availableStock: stock, requestedQty };
+ return { status: "IN_STOCK", availableStock: stock, requestedQty };
+
+
+
+
+                                            37
+14. Interaction Check (src/utils/drugInteractionChecker.js)
+ export function checkDrugInteractions(cartItems = []) {
+   if (!Array.isArray(cartItems) || cartItems.length < 2) return [];
+   const alerts = [];
+   for (let i = 0; i < cartItems.length; i++) {
+     for (let j = i + 1; j < cartItems.length; j++) {
+       // checkPair(classA, classB) tests both orders, then pushes
+       // { id, severity, mechanism, clinicalAction, title, messageEn }
+     }
+   }
+   return alerts;
+ }
+
+
+15. Catalogue Search Scoring (src/pages/Billing.jsx)
+
+ if (name.startsWith(q)) score = 100;
+ else if (brand.startsWith(q)) score = 90;
+ else if (nameWords.some((w) => w.startsWith(q))) score = 80;
+ else if (brandWords.some((w) => w.startsWith(q))) score = 70;
+ else if (genWords.some((w) => w.startsWith(q))) score = 60;
+ else if (batch.startsWith(q)) score = 50;
+ else if (q.length >= 3 && (name.includes(q) || brand.includes(q))) score = 40;
+ else if (q.length >= 3 && gen.includes(q)) score = 30;
+
+
+16. UPI Payment Link (src/pages/Billing.jsx)
+ return `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${name}` +
+        `&am=${totals.grandTotal}&cu=INR&tn=${note}`;
+
+
+17. Passcode Hashing (src/services/apiSecurityService.js)
+ export async function hashPasscode(passcode) {
+   const data = new TextEncoder().encode(`meditrack_security_salt_${passcode.trim()}`);
+   const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+   return Array.from(new Uint8Array(hashBuffer))
+     .map((b) => b.toString(16).padStart(2, "0")).join("");
+ }
+
+
+18. Tax Audit Endpoint (api/audit.js)
+
+ const gstinRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+ const isGstinFormatValid = gstinRegex.test(String(gstin).trim());
+ const expectedGst = Math.round(numSubtotal * 0.12);
+ const expectedGrand = Math.round(numSubtotal + expectedGst);
+ const mathVariance = Math.abs(numGrand - expectedGrand);
+ // mathValid: mathVariance <= 2
+
+
+19. Compliance Endpoint (api/compliance.js)
+ if (hasScheduleH) {
+   if (cleanDocReg.length >= 4) {
+     checks.push({ rule: "RULE-2024-DOC-REG", status: "PASSED", value: cleanDocReg });
+   } else {
+     isCompliant = false;
+     checks.push({ rule: "RULE-2024-DOC-REG", status: "FAILED",
+       error: "Doctor registration number is required for Schedule H dispensing." });
+   }
+ }
+
+
+
+
+                                            38
+20. Vercel Routing (vercel.json)
+ "rewrites": [
+   { "source": "/api/health",               "destination": "/api/health" },
+   { "source": "/api/clinical/interactions", "destination": "/api/interactions" },
+   { "source": "/api/clinical/compliance",   "destination": "/api/compliance" },
+   { "source": "/api/billing/audit",         "destination": "/api/audit" },
+   { "source": "/api/:match*",               "destination": "/api/:match*" },
+   { "source": "/((?!api/).*)",              "destination": "/index.html" }
+ ]
+
+
+21. REST API Request and Response Example (interactions)
+ POST /api/clinical/interactions
+ Content-Type: application/json
+ X-MediTrack-Key: <key>
+
+ { "medicines": [ { "name": "Sorbitrate" }, { "name": "Manforce" } ] }
+
+ // The response lists each alert with its severity (here CRITICAL), the two drugs,
+ // the mechanism and the clinical action, and the number of evaluated drugs and
+ // total interactions.
+
+
+22. Test Script (run_tests.mjs, excerpt)
+ import { checkDrugInteractions, getClinicalRiskSummary }
+   from ".../src/utils/drugInteractionChecker.js";
+ import { calculateStatus } from ".../src/data/expiryData.js";
+ import audit from ".../api/audit.js";
+ import compliance from ".../api/compliance.js";
+
+ // calculateMedicineQuantity is read from inventoryDeduction.js (it imports
+ // Firebase, so only that function's source text is loaded).
+ const call = (handler, body, headers) => new Promise((resolve) => {
+   const res = { code: 200, setHeader() {}, status(c) { this.code = c; return this; },
+                 json(o) { resolve({ code: this.code, body: o }); },
+                 end() { resolve({ code: this.code }); } };
+   handler({ method: "POST", body, headers, query: {} }, res);
+ });
+
+ const r = await call(audit, { gstin: "33AAAAA0000A1Z5", subtotal: 1000, grandTotal: 1120 },
+                      { "x-meditrack-key": "meditrack-live-gateway-2026" });
+ // expected: calculatedGst === 120, isGstinFormatValid === true, mathValid === true
+
+
+
+
+                                           39
+

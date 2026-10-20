@@ -1,0 +1,48 @@
+classDiagram
+  direction TB
+  class IngestionService {
+    +submit(reading)
+    +flush()
+  }
+  class MachinePreprocessor {
+    +ingest(type, value, ts)
+    +history_array()
+  }
+  class AnalysisPipeline {
+    +analyze(machine_id, frame)
+    +reset_machine(machine_id)
+  }
+  class AnomalyDetector {
+    +raw_scores(X)
+    +from_raw(score)
+  }
+  class RULModel {
+    <<interface>>
+    +predict_window(window)
+  }
+  class ForestRULModel
+  class GRURULModel
+  class AnomalyExplainer {
+    +explain(features)
+  }
+  class RiskEngine {
+    +assess(anomaly, rul, z, cfg)
+  }
+  class AlertService {
+    +quick_filter(candidates)
+    +create_allowed(db, candidates)
+  }
+  class ConnectionManager {
+    +publish(event)
+    +publish_to_user(user, event)
+  }
+  IngestionService --> MachinePreprocessor : frames
+  IngestionService --> AnalysisPipeline : analyze
+  AnalysisPipeline --> AnomalyDetector
+  AnalysisPipeline --> RULModel
+  AnalysisPipeline --> AnomalyExplainer
+  AnalysisPipeline --> RiskEngine
+  AnalysisPipeline --> AlertService
+  AnalysisPipeline --> ConnectionManager : publish
+  RULModel <|.. ForestRULModel
+  RULModel <|.. GRURULModel

@@ -1,0 +1,41 @@
+flowchart TB
+  subgraph PRES["PRESENTATION LAYER (React, Vite)"]
+    direction LR
+    ADM["Administrator<br/>dashboard"]
+    ENG["Engineer mobile<br/>app"]
+  end
+  subgraph APP["APPLICATION LAYER (FastAPI)"]
+    direction LR
+    API["REST API<br/>JWT and roles"]
+    WOS["Work orders and<br/>notifications"]
+    WS["WebSocket<br/>live updates"]
+  end
+  subgraph AI["INTELLIGENCE LAYER (scikit-learn, SHAP)"]
+    direction LR
+    PRE["Preprocessing<br/>and features"]
+    MOD["Isolation Forest,<br/>Random Forest (RUL),<br/>SHAP explainer"]
+    RSK["Risk engine,<br/>alert rules"]
+    PRE --> MOD --> RSK
+  end
+  subgraph ING["DATA INGESTION LAYER"]
+    direction LR
+    MQ["MQTT broker<br/>(Mosquitto)"]
+    RE["REST endpoint<br/>/ingest/readings"]
+  end
+  subgraph SRC["DATA SOURCE AND STORAGE"]
+    direction LR
+    MAC["Machines and<br/>sensors / simulator"]
+    DB[("MySQL /<br/>PostgreSQL")]
+  end
+  ADM <-->|"HTTPS"| API
+  ENG <-->|"HTTPS"| API
+  WS -->|"live"| ADM
+  WS -->|"live"| ENG
+  API <--> DB
+  WOS <--> DB
+  RSK -->|"events"| WS
+  RSK -->|"store"| DB
+  MAC -->|"readings"| MQ
+  MAC -->|"readings"| RE
+  MQ --> PRE
+  RE --> PRE

@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  participant S as Machine / sensor
+  participant I as Ingestion and preprocessing
+  participant A as Analysis pipeline and models
+  participant DB as Database
+  participant U as Dashboard (WebSocket)
+  S->>I: publish reading (MQTT or REST)
+  I->>I: validate, queue, buffer for batch insert
+  I-->>U: live reading, update chart
+  I->>I: clean spikes, fill gaps, scale, build frame
+  I->>A: frame and recent history
+  A->>A: anomaly score, RUL, SHAP factors
+  A->>A: risk level, recommendation, alert rules
+  A->>DB: store prediction, factors, alert
+  A-->>U: prediction and alert, update risk and RUL
+  U->>DB: Explain: GET /alerts/id/explanation
+  DB-->>U: SHAP factors and recommended action

@@ -1,0 +1,71 @@
+erDiagram
+  USERS ||--o{ MAINTENANCE_LOGS : "creates / assigned"
+  USERS ||--o{ NOTIFICATIONS : receives
+  USERS ||--o{ ALERTS : acknowledges
+  MACHINES ||--o{ SENSORS : has
+  SENSORS ||--o{ SENSOR_READINGS : records
+  MACHINES ||--o{ PREDICTIONS : generates
+  PREDICTIONS ||--o{ ALERT_FACTORS : "explained by"
+  PREDICTIONS ||--o{ ALERTS : raises
+  MACHINES ||--o{ ALERTS : has
+  MACHINES ||--o{ MAINTENANCE_LOGS : needs
+  USERS {
+    int user_id PK
+    string username
+    string email
+    string role
+    bool is_active
+  }
+  MACHINES {
+    int machine_id PK
+    string machine_name
+    string machine_type
+    string location
+    string status
+  }
+  SENSORS {
+    int sensor_id PK
+    int machine_id FK
+    string sensor_type
+    float normal_min
+    float normal_max
+  }
+  SENSOR_READINGS {
+    bigint reading_id PK
+    int sensor_id FK
+    datetime timestamp
+    float value
+  }
+  PREDICTIONS {
+    bigint prediction_id PK
+    int machine_id FK
+    float anomaly_score
+    float rul_hours
+    string risk_level
+  }
+  ALERT_FACTORS {
+    bigint factor_id PK
+    bigint prediction_id FK
+    string sensor_type
+    float shap_value
+  }
+  ALERTS {
+    int alert_id PK
+    int machine_id FK
+    bigint prediction_id FK
+    string severity
+    bool acknowledged
+  }
+  MAINTENANCE_LOGS {
+    int log_id PK
+    int machine_id FK
+    int user_id FK
+    int assigned_to_id FK
+    string status
+  }
+  NOTIFICATIONS {
+    int notification_id PK
+    int user_id FK
+    int machine_id FK
+    bool is_read
+  }

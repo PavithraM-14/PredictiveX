@@ -22,10 +22,10 @@ export default function Dashboard() {
   const horizon = s ? 200 * s.hours_per_frame : 100
   const machines = useMemo(() => (s ? s.machines.map((m) => mergeMachine(m, live)) : []), [s, live.predictions, live.latest, live.now])
 
-  // default the chart machine to the riskiest one
+  // default the chart machine to the riskiest one that is reporting
   useEffect(() => {
     if (selected || !machines.length) return
-    const best = [...machines].sort((a, b) => riskRank(b.risk_level) - riskRank(a.risk_level))[0]
+    const best = [...machines].sort((a, b) => (b.online - a.online) || (riskRank(b.risk_level) - riskRank(a.risk_level)))[0] // a machine that is reporting first, so the charts are never empty
     setSelected(best.machine_id)
   }, [machines, selected])
 

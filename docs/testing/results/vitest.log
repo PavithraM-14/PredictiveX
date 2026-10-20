@@ -1,0 +1,31 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/pavit/OneDrive/Desktop/FSD/frontend[39m
+
+ [32m✓[39m src/tests/format.test.js[2m > [22mdate helpers[2m > [22mclampYear cuts a 5-6 digit year back to four digits and leaves valid dates alone
+ [32m✓[39m src/tests/format.test.js[2m > [22mdate helpers[2m > [22mfmtDateTime prints an unambiguous "15 Oct 2026, 14:30" and handles bad input
+ [32m✓[39m src/tests/format.test.js[2m > [22mdate helpers[2m > [22mtoIsoLocalInput zero-pads to the datetime-local format
+ [32m✓[39m src/tests/format.test.js[2m > [22mdate helpers[2m > [22mtimeAgo reports never / seconds / minutes / hours / days
+ [32m✓[39m src/tests/format.test.js[2m > [22mnumber and label helpers[2m > [22mfmtNum shows a dash for missing values
+ [32m✓[39m src/tests/format.test.js[2m > [22mnumber and label helpers[2m > [22mfmtRul prints ~hours, and "≥ horizon" when RUL is at the healthy cap
+ [32m✓[39m src/tests/format.test.js[2m > [22mnumber and label helpers[2m > [22mrisk levels are ordered LOW < MEDIUM < HIGH < CRITICAL
+ [32m✓[39m src/tests/format.test.js[2m > [22mnumber and label helpers[2m > [22malertTypeLabel turns API codes into readable text
+ [32m✓[39m src/tests/format.test.js[2m > [22mnumber and label helpers[2m > [22mmachine form option lists are non-empty and have no duplicates
+ [32m✓[39m src/tests/api.test.js[2m > [22mapi client[2m > [22msends the JWT as a Bearer header and a JSON body
+ [32m✓[39m src/tests/api.test.js[2m > [22mapi client[2m > [22mturns FastAPI validation errors into one readable message
+ [32m✓[39m src/tests/api.test.js[2m > [22mapi client[2m > [22msurfaces string errors, e.g. a 409 conflict
+ [32m✓[39m src/tests/api.test.js[2m > [22mapi client[2m > [22ma 401 on a normal request signals logout, but not on the login call itself
+ [32m✓[39m src/tests/api.test.js[2m > [22mapi client[2m > [22mreports an unreachable backend in plain words
+ [32m✓[39m src/tests/api.test.js[2m > [22mapi client[2m > [22mtoken storage survives a blocked localStorage
+ [32m✓[39m src/tests/machines-workorders.test.js[2m > [22mmachine connection state[2m > [22mis Online when a reading arrived in the last 30 s (live value wins over the stored one)
+ [32m✓[39m src/tests/machines-workorders.test.js[2m > [22mmachine connection state[2m > [22mis Offline (red) when it reported before but is silent for more than 30 s
+ [32m✓[39m src/tests/machines-workorders.test.js[2m > [22mmachine connection state[2m > [22mis "Awaiting data" (amber, not a fault) for a new machine that never reported
+ [32m✓[39m src/tests/machines-workorders.test.js[2m > [22mmachine connection state[2m > [22moverlays the live prediction on the stored one
+ [32m✓[39m src/tests/machines-workorders.test.js[2m > [22mwork-order helpers[2m > [22monly open work orders can be overdue
+ [32m✓[39m src/tests/machines-workorders.test.js[2m > [22mwork-order helpers[2m > [22msorts by priority first, then earliest due date, with no-due-date last
+ [32m✓[39m src/tests/machines-workorders.test.js[2m > [22mwork-order helpers[2m > [22mfmtDue shows the full date or "No due date"
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+[2m   Start at [22m 22:46:28
+[2m   Duration [22m 12.76s[2m (transform 178ms, setup 0ms, collect 2.03s, tests 23ms, environment 1ms, prepare 297ms)[22m
+

@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  actor AD as Administrator
+  participant API as FastAPI backend
+  participant DB as Database
+  participant EA as Engineer mobile app
+  actor EN as Engineer
+  AD->>API: create work order (machine, task, priority, due, engineer)
+  API->>API: check role, engineer, linked alert
+  API->>DB: insert work order, acknowledge alert
+  API->>DB: create notification for the engineer
+  API-->>EA: push notification (WebSocket)
+  EA-->>EN: bell badge and work-order card
+  EN->>EA: Start work
+  EA->>API: PUT status = in_progress
+  API->>DB: save started_at, machine = maintenance
+  EN->>EA: Complete with notes
+  EA->>API: PUT status = completed
+  API->>DB: save completed_at and notes, machine = active
+  API-->>EA: 200 OK, machine leaves the engineer's list
+  DB-->>AD: admin sees Completed and the notes

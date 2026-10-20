@@ -1,0 +1,88 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /work/backend
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1
+collecting ... collected 65 items
+
+tests/test_auth.py::test_login_success_returns_jwt_and_user PASSED       [  1%]
+tests/test_auth.py::test_login_wrong_password PASSED                     [  3%]
+tests/test_auth.py::test_protected_route_requires_token PASSED           [  4%]
+tests/test_auth.py::test_me_and_profile_update PASSED                    [  6%]
+tests/test_auth.py::test_password_is_hashed_in_db PASSED                 [  7%]
+tests/test_auth.py::test_form_token_endpoint_for_swagger PASSED          [  9%]
+tests/test_auth.py::test_rbac_engineer_cannot_manage_users PASSED        [ 10%]
+tests/test_auth.py::test_admin_user_management_and_validation PASSED     [ 12%]
+tests/test_auth.py::test_cannot_delete_or_demote_last_admin PASSED       [ 13%]
+tests/test_cmapss_loader.py::test_loader_prepare_and_training_run_on_cmapss_format PASSED [ 15%]
+tests/test_cmapss_loader.py::test_nasa_score_is_asymmetric PASSED        [ 16%]
+tests/test_cmapss_loader.py::test_missing_dataset_gives_actionable_error PASSED [ 18%]
+tests/test_e2e_mqtt.py::test_simulator_to_dashboard_over_mqtt PASSED     [ 20%]
+tests/test_ingestion.py::test_reading_payload_validation PASSED          [ 21%]
+tests/test_ingestion.py::test_ingest_stores_readings_and_marks_online PASSED [ 23%]
+tests/test_ingestion.py::test_unknown_machine_or_sensor_is_rejected_not_stored PASSED [ 24%]
+tests/test_ingestion.py::test_rest_ingestion_auth_and_validation PASSED  [ 26%]
+tests/test_ingestion.py::test_frames_are_assembled_per_machine PASSED    [ 27%]
+tests/test_ingestion.py::test_readings_history_endpoint_downsamples PASSED [ 29%]
+tests/test_ingestion.py::test_mqtt_message_parsing PASSED                [ 30%]
+tests/test_ingestion.py::test_one_deleted_sensor_does_not_lose_the_rest_of_the_batch PASSED [ 32%]
+tests/test_machines_sensors.py::test_machine_crud_lifecycle PASSED       [ 33%]
+tests/test_machines_sensors.py::test_machine_validation PASSED           [ 35%]
+tests/test_machines_sensors.py::test_sensor_crud_and_one_to_many PASSED  [ 36%]
+tests/test_ml_units.py::test_scaling_roundtrip_and_normal_range_semantics PASSED [ 38%]
+tests/test_ml_units.py::test_cleaner_removes_isolated_spike_but_accepts_persistent_shift PASSED [ 40%]
+tests/test_ml_units.py::test_cleaner_forward_fills_missing_values PASSED [ 41%]
+tests/test_ml_units.py::test_streaming_features_equal_batch_features PASSED [ 43%]
+tests/test_ml_units.py::test_run_labels_are_consistent PASSED            [ 44%]
+tests/test_ml_units.py::test_anomaly_model_separates_healthy_from_faulty PASSED [ 46%]
+tests/test_ml_units.py::test_rul_model_predicts_shrinking_rul PASSED     [ 47%]
+tests/test_ml_units.py::test_shap_explainer_points_at_the_faulty_sensor PASSED [ 49%]
+tests/test_ml_units.py::test_risk_engine_levels_and_overrides PASSED     [ 50%]
+tests/test_ml_units.py::test_recommendations_are_rule_based_and_level_aware PASSED [ 52%]
+tests/test_ml_units.py::test_alert_severity_thresholds_and_dedup_engine PASSED [ 53%]
+tests/test_pipeline.py::test_healthy_machine_stays_low_risk_without_alerts PASSED [ 55%]
+tests/test_pipeline.py::test_degradation_raises_risk_lowers_rul_explains_and_alerts PASSED [ 56%]
+tests/test_pipeline.py::test_acknowledge_and_work_order_flow PASSED      [ 58%]
+tests/test_workorders_security.py::test_assignment_creates_notification_and_read_state PASSED [ 60%]
+tests/test_workorders_security.py::test_reassignment_moves_access_and_notifies_new_engineer PASSED [ 61%]
+tests/test_workorders_security.py::test_work_order_validation_rules PASSED [ 63%]
+tests/test_workorders_security.py::test_engineer_cannot_touch_a_work_order_that_is_not_theirs PASSED [ 64%]
+tests/test_workorders_security.py::test_roi_report_is_admin_only_validated_and_honest PASSED [ 66%]
+tests/test_workorders_security.py::test_engineer_dashboard_only_counts_machines_with_open_work_orders PASSED [ 67%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/machines] PASSED [ 69%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/sensors] PASSED [ 70%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/alerts] PASSED [ 72%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/predictions] PASSED [ 73%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/dashboard/summary] PASSED [ 75%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/maintenance/history] PASSED [ 76%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/notifications] PASSED [ 78%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/users] PASSED [ 80%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/reports] PASSED [ 81%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/reports/roi] PASSED [ 83%]
+tests/test_workorders_security.py::test_every_data_endpoint_requires_a_token[/auth/me] PASSED [ 84%]
+tests/test_workorders_security.py::test_admin_only_endpoints_reject_engineers[/users] PASSED [ 86%]
+tests/test_workorders_security.py::test_admin_only_endpoints_reject_engineers[/reports] PASSED [ 87%]
+tests/test_workorders_security.py::test_admin_only_endpoints_reject_engineers[/reports/roi] PASSED [ 89%]
+tests/test_workorders_security.py::test_admin_only_endpoints_reject_engineers[/reports/export?kind=alerts] PASSED [ 90%]
+tests/test_workorders_security.py::test_forged_tampered_and_expired_tokens_are_rejected PASSED [ 92%]
+tests/test_workorders_security.py::test_sql_injection_and_odd_logins_fail_cleanly PASSED [ 93%]
+tests/test_workorders_security.py::test_deactivated_user_cannot_log_in_or_use_old_token PASSED [ 95%]
+tests/test_workorders_security.py::test_brute_force_lockout_after_repeated_failures PASSED [ 96%]
+tests/test_workorders_security.py::test_script_in_machine_name_is_returned_as_inert_json_text PASSED [ 98%]
+tests/test_workorders_security.py::test_cors_allows_the_vercel_frontend_and_blocks_other_origins PASSED [100%]
+
+=============================== warnings summary ===============================
+../../usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+---------- generated xml file: /work/docs/testing/results/pytest.xml -----------
+============================= slowest 5 durations ==============================
+6.95s call     tests/test_e2e_mqtt.py::test_simulator_to_dashboard_over_mqtt
+3.50s call     tests/test_pipeline.py::test_degradation_raises_risk_lowers_rul_explains_and_alerts
+2.59s call     tests/test_pipeline.py::test_acknowledge_and_work_order_flow
+2.39s setup    tests/test_auth.py::test_login_success_returns_jwt_and_user
+1.28s call     tests/test_pipeline.py::test_healthy_machine_stays_low_risk_without_alerts
+======================== 65 passed, 1 warning in 25.67s ========================

@@ -1,0 +1,14 @@
+flowchart TB
+  A(["Start: alert raised by the system"]) --> B["Administrator opens the<br/>explainable alert"]
+  B --> C{"Maintenance<br/>needed?"}
+  C -- "No" --> D["Acknowledge the alert"]
+  C -- "Yes" --> E["Create work order: task, priority,<br/>due date, engineer"]
+  E --> F["Alert acknowledged,<br/>engineer notified"]
+  F --> G["Engineer starts work:<br/>machine set to maintenance"]
+  G --> H["Engineer completes with notes"]
+  H --> I["Machine back in service,<br/>prediction state reset"]
+  D --> J(["End"])
+  I --> J
+  style A fill:#e6f2e6,stroke:#1a1a1a
+  style J fill:#f2e6e6,stroke:#1a1a1a
+  style C fill:#fff3d6,stroke:#1a1a1a

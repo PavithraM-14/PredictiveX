@@ -130,3 +130,30 @@ def test_mqtt_message_parsing(client, machine):
     c._on_message(None, None, _msg(topic, b"not json"))
     c._on_message(None, None, _msg(topic, {"value": "abc"}))
     assert len(ing.got) == 2 and c.stats["invalid"] == 3
+
+
+def test_one_deleted_sensor_does_not_lose_the_rest_of_the_batch(client, machine, monkeypatch):
+    """A machine deleted while its readings are in flight must only drop its own readings, not other machines' (found by load testing)."""
+    from sqlalchemy.exc import IntegrityError
+
+    from app.models import Sensor
+    svc = client.app.state.ingestion
+    with database.SessionLocal() as db:
+        good = db.scalar(select(Sensor.sensor_id).where(Sensor.machine_id == machine))
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    GONE = 987654321
+    real_store = svc._store
+
+    def fake_store(rows):
+        if any(r["sensor_id"] == GONE for r in rows):
+            raise IntegrityError("INSERT", {}, Exception("foreign key constraint fails"))
+        real_store(rows)
+
+    monkeypatch.setattr(svc, "_store", fake_store)
+    before_stored, before_dropped = svc.stats["stored"], svc.stats["dropped_inactive"]
+    with svc._lock:
+        svc._buffer.extend([{"sensor_id": good, "timestamp": now, "value": 1.0}, {"sensor_id": GONE, "timestamp": now, "value": 2.0},
+                            {"sensor_id": good, "timestamp": now + timedelta(seconds=1), "value": 3.0}])
+    svc.flush()
+    assert svc.stats["stored"] - before_stored == 2 and svc.stats["dropped_inactive"] - before_dropped == 1
+    assert _count(machine) == 2

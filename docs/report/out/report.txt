@@ -1,0 +1,2254 @@
+PREDICTIVEX: AI-DRIVEN PREDICTIVE MAINTENANCE
+                    SYSTEM
+
+                    A PROJECT REPORT
+
+                            Submitted by
+
+               PAVITHRA M (310624104221)
+
+          in partial fulfillment for the award of the Degree
+                                 of
+
+             BACHELOR OF ENGINEERING
+                                 in
+
+       COMPUTER SCIENCE AND ENGINEERING
+
+
+
+
+         EASWARI ENGINEERING COLLEGE,
+              (AN AUTONOMOUS INSTITUTION)
+            AFFILIATED TO ANNA UNIVERSITY,
+                             CHENNAI
+
+
+                        OCTOBER 2026
+                         EASWARI ENGINEERING COLLEGE
+
+
+                            BONAFIDE CERTIFICATE
+
+       Certified that this mini project report titled “PREDICTIVEX: AI-DRIVEN
+
+PREDICTIVE MAINTENANCE SYSTEM” is the Bonafide work of “PAVITHRA M
+
+(310624104221)”, who carried out the project work under my supervision.
+
+
+
+
+ HEAD OF THE DEPARTMENT                      SUPERVISOR
+ Dr.S.Cloudin                                Nagamani Segalla
+ Easwari Engineering College                 Easwari Engineering College
+ Ramapuram, Chennai - 600089                 Ramapuram, Chennai - 600089
+                         EASWARI ENGINEERING COLLEGE
+
+
+                        Certificate of Viva-voce-Examination
+
+       This is to certify that the Viva Voce Examination of the Project Work entitled
+
+“PREDICTIVEX: AI-DRIVEN PREDICTIVE MAINTENANCE SYSTEM” submitted
+
+by PAVITHRA M (310624104221) in partial fulfillment of the requirements for the award of
+
+the degree of Bachelor of Engineering in Computer Science and Engineering was conducted on
+
+21.10.2026 in the Department of Computer Science and Engineering, Easwari Engineering
+
+College, Ramapuram – Chennai.
+
+
+
+
+                                              Internal Examiner
+                                              Nagamani Segalla
+                                              Easwari Engineering College
+                                              Ramapuram
+
+                                              Date:
+                               ACKNOWLEDGEMENT
+
+I express my sincere gratitude to the Principal Dr. P. Deiva Sundari and the Management of
+our college for providing me with the opportunity to carry out this project work.
+
+I convey my heartfelt thanks to the Head of the Department, Department of Computer Science
+and Engineering, for the continuous encouragement and support.
+
+I am extremely thankful to my project guide Nagamani Segalla, Department of Computer
+Science and Engineering, for valuable guidance, suggestions and motivation throughout the
+completion of this project.
+
+I would also like to extend my gratitude to all the faculty members of the Department of
+Computer Science and Engineering for their support.
+
+Finally, I thank my parents and friends for their constant encouragement and help during the
+course of this project.
+                         TABLE OF CONTENTS
+
+S. No.   Contents                                          Page No.
+1        Abstract                                                  i
+2        List of Figures                                          ii
+3        List of Tables                                          iii
+4        List of Abbreviations                                   iv
+5        Chapter 1 – Introduction                                 1
+5.1          Project Overview                                     1
+5.2          Problem Statement                                    2
+5.3          Objectives of the Project                            3
+5.4          Scope of the Project                                 4
+6        Chapter 2 – Existing System and Proposed System          6
+6.1          Existing System                                      6
+6.2          Limitations of the Existing System                   6
+6.3          Proposed Solution                                    7
+6.4          Advantages of the Proposed System                    8
+7        Chapter 3 – System Analysis and Design                   9
+7.1          Hardware and Software Requirements                   9
+7.2          System Architecture                                 11
+7.3          Module Description                                  14
+7.4          UML Diagrams / Data Flow Diagram                    17
+7.5          Algorithm / Flowchart                               24
+8        Chapter 4 – Implementation                              28
+8.1          Implementation Details                              28
+8.2          Module Implementation                               29
+8.3          Tools and Technologies Used                         33
+9        Chapter 5 – Results and Testing                         35
+9.1          Screenshots and Outputs                             35
+9.2          Testing and Validation                              38
+9.3          Results and Discussion                              41
+10       Chapter 6 – Conclusion and Future Enhancement           44
+10.1         Conclusion                                          44
+10.2         Future Enhancements                                 45
+11       References / Bibliography                               46
+12       Appendices (Source Code)                                48
+                                        ABSTRACT
+
+PredictiveX is an AI-driven predictive maintenance system for industrial machines. It is a full
+stack web application built with a FastAPI and SQLAlchemy back end, a React front end, a
+MySQL or PostgreSQL database and scikit-learn models, and it brings the daily work of a
+maintenance department into one place: a live machine dashboard, sensor and machine
+management, explained alerts, predictions, work orders, notifications, reports and user
+management.
+
+The project addresses four problems of plants that still maintain machines by fixed limits and
+calendars: failures that are found too late, maintenance that is done without need, no estimate of
+the remaining life, and alerts that do not say why. To solve them, temperature, vibration,
+pressure, current, speed and load readings arrive over MQTT or an authenticated REST
+interface and are cleaned and scaled to each sensor’s normal range. At every sampling frame an
+Isolation Forest detects abnormal behaviour and a Random Forest, or an optional GRU, predicts
+the Remaining Useful Life. A SHAP explainer ranks the sensors behind each alert, a risk engine
+combines anomaly, RUL and sensor deviation into LOW, MEDIUM, HIGH or CRITICAL
+risk, and rule-based recommendations suggest what to do. An alert can be turned into a work
+order that the administrator assigns to a maintenance engineer, who uses a separate mobile-first
+application to start and complete it. Access is controlled by JWT login and roles, and an
+engineer sees only the machines for which they hold an open work order.
+
+The system was tested at five levels by calling the project’s own routers, models and user
+interface. All 177 test cases passed, covering security and access, ingestion, the models and the
+pipeline, work orders and notifications, the browser interface and performance. On held-out
+simulated machines the anomaly detector reaches a recall of 99% with about 1.5% false alarms
+on healthy data, and the RUL error is about four times lower than naive baselines; benchmarks
+on NASA C-MAPSS and on real MetroPT-3 compressor data are reported openly. The live
+demonstration uses a sensor simulator, so accuracy on real equipment still has to be confirmed
+in a pilot.
+
+Keywords: predictive maintenance, anomaly detection, Remaining Useful Life, Explainable
+AI, SHAP, FastAPI, React, MQTT, work orders.
+
+
+
+
+                                                i
+                            LIST OF FIGURES
+
+FIGURE NO.   TITLE                                                    PAGE NO.
+3.1          System architecture                                            12
+3.2          Deployment architecture                                        14
+3.3          Use case diagram                                               18
+3.4          Class diagram of the data entities                             19
+3.5          Sequence diagram from sensor reading to alert                  20
+3.6          Sequence diagram of a work order                               21
+3.7          Entity-relationship diagram                                    22
+3.8          Level 1 data flow diagram                                      23
+3.9          State diagram of a work order                                  24
+3.10         Flowchart of the processing of a frame                         25
+3.11         Flowchart of the alert-to-work-order workflow                  26
+5.1          Login page                                                     35
+5.2          Administrator dashboard                                        35
+5.3          Add machine form with type and location dropdowns              36
+5.4          Explainable alert with contributing sensors and action         36
+5.5          Create work order form                                         37
+5.6          Reports with the cost / ROI panel                              37
+5.7          Model analytics and real-data benchmarks                       38
+5.8          Engineer mobile application                                    38
+
+
+
+
+                                        ii
+                            LIST OF TABLES
+
+TABLE NO.   TITLE                                                PAGE NO.
+1.1         PredictiveX at a glance                                     2
+1.2         Objectives and how they are met in PredictiveX              4
+2.1         Comparison of the existing process and PredictiveX          7
+3.1         Functional requirements                                     9
+3.2         Software requirements                                      10
+3.3         Minimum hardware requirements                              11
+3.4         Layers of the system                                       12
+3.5         Main API routes                                            13
+3.6         Main pages and routes                                      14
+3.7         Summary of modules                                         16
+3.8         Data requirements                                          17
+3.9         Risk levels                                                17
+4.1         Code size by folder                                        29
+4.2         Libraries, frameworks and services                         34
+4.3         Run commands                                               34
+5.1         Test cases and results                                     39
+5.2         Summary of test results by area                            40
+5.3         Defects found during testing and their fixes               41
+5.4         Model evaluation results                                   42
+5.5         Performance results                                        42
+6.1         Roadmap of future work                                     45
+
+
+
+
+                                      iii
+                   LIST OF ABBREVIATIONS
+
+ABBREVIATION   EXPANSION
+AI             Artificial Intelligence
+API            Application Programming Interface
+CORS           Cross-Origin Resource Sharing
+CRUD           Create, Read, Update, Delete
+CSV            Comma-Separated Values
+DFD            Data Flow Diagram
+ER             Entity-Relationship
+ERP            Enterprise Resource Planning
+GRU            Gated Recurrent Unit
+HTTP(S)        Hypertext Transfer Protocol (Secure)
+IoT            Internet of Things
+JSON           JavaScript Object Notation
+JWT            JSON Web Token
+MAE            Mean Absolute Error
+ML             Machine Learning
+MQTT           Message Queuing Telemetry Transport
+OPC UA         Open Platform Communications Unified Architecture
+ORM            Object-Relational Mapping
+PLC            Programmable Logic Controller
+RBAC           Role-Based Access Control
+REST           Representational State Transfer
+RMSE           Root Mean Square Error
+ROC-AUC        Area Under the Receiver Operating Characteristic Curve
+ROI            Return on Investment
+RUL            Remaining Useful Life
+SHAP           SHapley Additive exPlanations
+SQL            Structured Query Language
+TLS            Transport Layer Security
+UI             User Interface
+UML            Unified Modeling Language
+
+
+
+
+                                    iv
+                                      CHAPTER 1
+                                    INTRODUCTION
+
+5.1 Project Overview
+PredictiveX is an AI-driven predictive maintenance system for industrial machines. Pumps,
+motors and compressors in a plant carry sensors that continuously measure temperature,
+vibration, pressure, electric current, rotational speed and load. The system reads this data in real
+time, decides whether a machine is behaving abnormally, estimates how many hours of useful
+life it has left, and tells the maintenance team which sensors are responsible and what to do
+about it.
+
+A system administrator signs in and gets one workspace for the daily work of a maintenance
+department: a live dashboard of machine health, the list of machines and sensors, alerts with
+explanations, predictions, work orders, reports and user management. A maintenance engineer
+signs in to a separate, mobile-first application that shows only the machines and jobs assigned
+to them. Both applications share one data store and receive live updates over a WebSocket.
+
+The system is a full stack application. The back end is written in Python with FastAPI and
+SQLAlchemy and stores data in MySQL, PostgreSQL or SQLite. Sensor readings arrive over
+MQTT or an authenticated REST interface. The front end is a React 18 single-page application
+built with Vite, styled with Bootstrap and drawn with Recharts. Two machine-learning models,
+an Isolation Forest [6] and a Random Forest [7], analyse every machine at each sampling frame,
+and a SHAP explainer [4] ranks the sensors behind each alert.
+
+Three ideas set the project apart from a simple monitoring dashboard:
+
+    •   Explainable alerts. Every alert states which sensors drive it, their observed values
+        against the normal range and a recommended action.
+    •   Prediction, not only detection. The Remaining Useful Life (RUL) is estimated in
+        hours with a confidence value, so a repair can be planned.
+    •   Closed loop. An alert becomes a work order that is assigned to an engineer, tracked to
+        completion and reflected in reports.
+Unplanned downtime is expensive, but so is unnecessary maintenance. A system that can say
+“this pump is likely to fail in about seven hours because its pressure has become unstable and its
+vibration is rising” allows a plant to schedule a repair, order the right spare part and avoid both a
+breakdown and a needless shutdown. The project was also a chance to work on a realistic code
+
+
+
+                                                 1
+base that combines a relational database, a secured REST API, real-time messaging, machine
+learning, a React front end, automated testing and cloud deployment.
+
+                                Table 1.1 PredictiveX at a glance
+           Item                                             Detail
+                            PredictiveX: AI-Driven Predictive Maintenance System
+ Project name
+                            (repository PredictiveX)
+                            Full stack web application with REST, WebSocket and MQTT
+ Type
+                            interfaces
+                            System administrator and maintenance engineers; sensors or a
+ Users
+                            simulator send the data
+ Front end                  React 18, Vite 5, Bootstrap 5, React Router 6, Recharts
+ Back end                   Python 3.12, FastAPI, SQLAlchemy 2, Alembic, JWT, bcrypt
+ Data                       MySQL 8 (Docker), PostgreSQL (Render), SQLite (development)
+ Messaging                  MQTT (Mosquitto) and an authenticated REST ingestion endpoint
+                            Isolation Forest (anomaly), Random Forest or GRU (RUL), SHAP
+ AI / ML
+                            (explanation)
+                            Docker Compose locally; Vercel (front end) and Render (back end
+ Hosting
+                            and database)
+                            About 10,400 lines of Python and JavaScript in 132 source files,
+ Code size
+                            including tests
+
+5.2 Problem Statement
+The problem statement for this project notes that manufacturers lose an estimated 15–40% of
+production and pay about 30% more because of unexpected breakdowns, yet lack real-time
+intelligence to extract actionable insights from the massive amount of sensor data their
+machines generate. A typical plant still depends on fixed-limit alarms, paper logs and the
+memory of its technicians. This causes problems that are well known in maintenance work:
+
+   1. Late detection. A fixed limit on one sensor is crossed only when the damage is already
+         advanced, so the failure is found too late.
+   2. Unnecessary maintenance. Calendar-based servicing replaces parts that are still
+         healthy and still misses the machine that is about to fail.
+   3. No prediction. Nobody can say how much useful life remains, so repairs cannot be
+         planned or spare parts ordered in time.
+
+
+
+
+                                                   2
+    4. Unexplained alerts. An alarm says that something is wrong but not what, so the
+        engineer starts the search from zero.
+    5. No link to action. Alerts, jobs and results live in different places, and one console is
+        used by every role.
+
+The system therefore has to detect anomalies early, predict the Remaining Useful Life, explain
+every alert in terms the technician can act on, and turn the alert into an assigned and tracked job.
+
+
+5.3 Objectives of the Project
+The main objective is to transform reactive maintenance into predictive, data-driven decision-
+making. The objectives, and the part of the system that meets each of them, are listed in Table
+1.2.
+
+    •   Detect abnormal equipment behaviour at an early stage with an unsupervised anomaly
+        detection model.
+    •   Predict the Remaining Useful Life of each machine from windows of recent sensor data.
+    •   Identify the sensor parameters that contribute to each alert using explainable AI
+        (SHAP).
+    •   Generate alerts with a risk level and a recommended maintenance action.
+    •   Provide real-time dashboards for administrators and a mobile-friendly application for
+        engineers.
+    •   Turn alerts into assigned, trackable work orders and support decisions through reports
+        and a cost view.
+
+
+
+
+                                                 3
+                  Table 1.2 Objectives and how they are met in PredictiveX
+            Objective                              How it is met in PredictiveX
+                                   Isolation Forest over 24 features of six sensors, calibrated to
+ Early anomaly detection
+                                   about 1% false alarms on healthy data
+                                   Random Forest on a 30-frame window; result in hours with
+ RUL prediction
+                                   a confidence value
+                                   SHAP share per sensor, shown on the alert page with the
+ Explainability
+                                   observed value and normal range
+                                   Risk engine (LOW to CRITICAL) with RUL safety
+ Risk and recommendation
+                                   overrides and rule-based advice
+                                   WebSocket updates; administrator dashboard and mobile
+ Real-time dashboards
+                                   engineer application
+                                   Create, assign, start and complete with notes; live
+ Work orders
+                                   notification to the engineer
+                                   JWT login, bcrypt passwords, role-based access, device API
+ Security
+                                   key, login throttling
+                                   History, CSV export and a cost / ROI estimate that separates
+ Reporting
+                                   measured from assumed values
+
+5.4 Scope of the Project
+The project covers the complete path from sensor to decision for a small or medium plant: data
+acquisition, pre-processing, anomaly detection, RUL prediction, explanation, risk scoring,
+alerts, work orders, notifications and reports, together with the two web applications and the
+deployment set-up.
+
+Inside the scope
+   •   Acquisition of six sensor types over MQTT or an authenticated REST endpoint, with a
+       built-in sensor simulator for demonstration.
+   •   Pre-processing, anomaly detection, RUL prediction, SHAP explanation, risk scoring
+       and de-duplicated alerts.
+   •   Role-based administrator and engineer applications with live updates.
+   •   Machine, sensor and user management; work orders with priority and due date;
+       notifications; reports and CSV export.
+   •   Deployment with Docker Compose, and on Vercel and Render.
+
+
+
+
+                                                 4
+Outside the scope of this version
+   •   Physical sensors or a pilot in a real plant; the demonstration data comes from a
+       simulator.
+   •   Automatic assignment of work orders; the administrator assigns each job.
+   •   A certified maintenance standard; the recommendations are rule-based advice that a
+       technician must review.
+   •   Integration with an enterprise maintenance or ERP system.
+
+Organisation of the report
+   •   Chapter 1 introduces the project, the problem, the objectives and the scope.
+   •   Chapter 2 describes the existing way of working and the proposed system.
+   •   Chapter 3 gives the requirements, the architecture, the modules, the UML and data flow
+       diagrams and the algorithms.
+   •   Chapter 4 explains the implementation, the modules in code and the tools used.
+   •   Chapter 5 presents the screenshots, the testing carried out and a discussion of the results.
+   •   Chapter 6 concludes the work and lists future enhancements; the report ends with the
+       references and the appendices.
+
+
+
+
+                                               5
+                          CHAPTER 2
+            EXISTING SYSTEM AND PROPOSED SYSTEM
+
+6.1 Existing System
+In a conventional plant the maintenance work is done as follows:
+
+    •   A machine is repaired only after it has failed (reactive maintenance).
+    •   Machines are serviced on a fixed calendar, whatever their real condition (preventive
+        maintenance).
+    •   Operators watch a few gauges, and an alarm is raised when one sensor crosses a fixed
+        limit.
+    •   Engineers export sensor data and inspect trends by hand, if at all.
+    •   Work requests are passed on by phone, paper or spreadsheets, and results are written up
+        later.
+Research has moved well beyond this. Explainable anomaly detection frameworks pair a
+detector with explanations of its decisions [1]; Remaining Useful Life is learned from windows
+of sensor history with recurrent networks [2] or with machine-learning regressors [3]; and
+Shapley-value attribution (SHAP) gives a consistent way to rank the inputs behind a prediction
+[4]. Recent work stresses explainable, decision-oriented predictive maintenance [5]. Public
+data sets make such methods comparable: the NASA C-MAPSS turbofan data [8] for RUL and
+the MetroPT-3 compressor data [9] for anomalies. These ideas are rarely packaged for a small
+plant together with the day-to-day work of assigning and tracking a repair, which is the gap this
+project fills.
+
+
+6.2 Limitations of the Existing System
+    1. Late failure detection. A fixed limit is crossed only when the damage is advanced, so
+        failures are found too late.
+    2. Unnecessary maintenance. A calendar ignores the real condition, so healthy parts are
+        replaced and failing ones are missed.
+    3. No prediction. There is little or no estimate of when a failure will occur, so repairs
+        cannot be planned.
+    4. Hard to analyse. Large sensor data sets cannot be examined by hand, so early warning
+        signs are missed.
+
+
+
+                                                6
+   5. No explanation. Alerts rarely say why a failure is predicted, so engineers do not know
+         where to look.
+   6. No link to action. Alerts, jobs and results are scattered, and one console is used for
+         every role.
+
+
+6.3 Proposed Solution
+PredictiveX replaces the separate tools with one system. Readings are analysed continuously;
+the same analysis produces the anomaly score, the RUL, the explanation and the risk level; and
+the alert can be turned into a work order for an engineer with one click. Table 2.1 compares the
+existing way of working with PredictiveX.
+
+                  Table 2.1 Comparison of the existing process and PredictiveX
+         Aspect                  Existing system                        PredictiveX
+ Detection                Fixed limits on single sensors   Isolation Forest over all six sensors
+                                                           RUL in hours with a confidence
+ Failure timing           Not predicted
+                                                           value
+                                                           SHAP share per sensor and a
+ Explanation              None, or a generic “high risk”
+                                                           recommended action
+                                                           Risk engine: LOW, MEDIUM,
+ Decision                 Manual judgement
+                                                           HIGH, CRITICAL
+                                                           Work orders with priority, due date,
+ Action                   Phone, paper or spreadsheets
+                                                           assigned engineer
+                                                           Administrator dashboard and
+ Users                    One console for everyone
+                                                           engineer mobile app
+                                                           Live MQTT / REST ingestion and
+ Data                     Periodic manual export
+                                                           stored history
+
+How the proposed system works
+   1. A sensor or the simulator sends readings over MQTT or the REST endpoint; the system
+         validates them against the sensor definitions.
+   2. The readings are cleaned, scaled to each sensor’s normal range and grouped into one
+         frame per sampling instant.
+   3. The models compute the anomaly score and the RUL; SHAP ranks the sensors behind
+         the result.
+   4. The risk engine fixes the risk level; if it is high enough an alert with an explanation and a
+         recommendation is created.
+
+
+                                                   7
+  5. The administrator opens the alert, creates a work order and assigns an engineer, who is
+      notified at once.
+  6. The engineer starts and completes the job with notes; the machine returns to service and
+      the reports are updated.
+
+
+6.4 Advantages of the Proposed System
+  •   Faults are recognised early, from the combined pattern of six sensors.
+  •   The remaining life is predicted, so repairs can be planned and spare parts ordered.
+  •   Every alert is explained, and the recommendation is specific to the machine and the
+      cause.
+  •   Alert, work order, notification and result form one closed loop.
+  •   Engineers see only their own machines and jobs; administrators see everything.
+  •   Standard technologies (MQTT, REST, SQL, Docker) and a built-in simulator make it
+      easy to run and extend.
+
+
+
+
+                                             8
+                             CHAPTER 3
+                     SYSTEM ANALYSIS AND DESIGN
+
+7.1 Hardware and Software Requirements
+Functional requirements
+The functional requirements that the implemented system meets are listed in Table 3.1.
+
+                             Table 3.1 Functional requirements
+   ID                                 Requirement                                 Priority
+ FR-01    Secure login with JWT; two roles, administrator and engineer              High
+ FR-02    Machine and sensor management with unit and normal range                  High
+          Real-time ingestion of six sensor types over MQTT and REST;
+ FR-03                                                                              High
+          cleaning, scaling and framing
+          Anomaly detection with an Isolation Forest and RUL prediction in
+ FR-04                                                                              High
+          hours with a confidence value
+ FR-05    SHAP explanation of each alert by sensor                                  High
+ FR-06    Risk level with safety overrides and a recommended action                 High
+ FR-07    De-duplicated alerts; acknowledge and view the explanation                High
+ FR-08    Work orders: create from an alert, assign, start, complete with notes     High
+          Engineer sees only machines with an open work order; live
+ FR-09                                                                              High
+          notifications
+ FR-10    Live dashboard, predictions page and sensor trends over WebSocket         High
+ FR-11    Reports, CSV export and a cost / ROI estimate                           Medium
+ FR-12    Administrator-editable thresholds and risk weights                      Medium
+
+Non-functional requirements
+   •    Performance. A prediction for every machine at each sampling frame (2–10 s); API
+        responses well below one second.
+   •    Scalability. Machines and sensors are added from the user interface without code
+        changes (single backend instance).
+   •    Reliability. MQTT and WebSocket connections reconnect automatically; stored
+        history keeps monitoring continuous.
+   •    Security. JWT login, bcrypt-hashed passwords, role-based access, CORS rules, a
+        device API key and login throttling.
+
+
+
+                                               9
+   •   Usability. An intuitive dashboard and a mobile-friendly engineer application that need
+       minimal training.
+   •   Maintainability and portability. Modular code with automated tests; deployable with
+       Docker on a plant server or in the cloud.
+
+Feasibility
+   •   Technical. Python, FastAPI, React, scikit-learn and SHAP are mature and free; the
+       models train in a minute or two on a laptop.
+   •   Economic. The free tiers of Vercel and Render are enough for a demonstration; no
+       special hardware is needed.
+   •   Operational. The layout follows common dashboard patterns, and the engineer app is
+       designed for a phone, so little training is needed.
+
+Software requirements
+                              Table 3.2 Software requirements
+             Item                                      Requirement
+                            Windows 10/11, Linux or macOS (development); Linux
+ Operating system
+                            containers (deployment)
+                            Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2, Alembic,
+ Back end
+                            Pydantic 2, PyJWT, bcrypt, paho-mqtt
+                            scikit-learn, SHAP, NumPy, pandas, joblib; optional
+ Machine learning
+                            TensorFlow / Keras for the GRU
+                            Node.js 18 or later, React 18, Vite 5, React Router 6, Bootstrap
+ Front end
+                            5, Recharts
+                            Eclipse Mosquitto MQTT broker (or the built-in Python
+ Messaging
+                            development broker)
+ Database                   MySQL 8, PostgreSQL 16 or SQLite
+                            Docker and Docker Compose; Vercel (front end); Render (back
+ Containers and hosting
+                            end and database)
+                            Any current version of Chrome, Edge, Firefox or Safari; a phone
+ Browser
+                            for the engineer application
+
+
+
+
+                                               10
+Hardware requirements
+                       Table 3.3 Minimum hardware requirements
+           Item                                         Minimum
+ Development computer       4 cores, 8 GB RAM, 10 GB free disk space
+                            1–2 vCPU and 2 GB RAM or more (the trained models are held
+ Cloud server
+                            in memory) and a managed PostgreSQL instance
+                            Any device that can publish MQTT or send an HTTPS POST
+ Sensors / gateway
+                            (microcontroller, industrial gateway)
+                            MQTT broker reachable on port 1883, or HTTPS access to the
+ Network
+                            API
+ Engineer device            Smartphone or tablet with a current browser
+
+7.2 System Architecture
+PredictiveX is built as a five-layer system, shown in Figure 3.1 and listed in Table 3.4. Data
+flows upward from the machines: readings enter through the ingestion layer, are cleaned and
+analysed in the intelligence layer, stored in the database and pushed to the application layer,
+which serves the two web applications over REST and WebSocket. A completed work order
+returns the machine to normal operation and resets its prediction state, closing the maintenance
+loop.
+
+
+
+
+                                              11
+                        Figure 3.1 System architecture
+
+                        Table 3.4 Layers of the system
+       Layer                  Contents                             Role
+                  React pages and components          Administrator dashboard and
+Presentation
+                  (Bootstrap, Recharts)               engineer mobile app
+                  FastAPI routers, JWT
+                                                      REST API, role checks, live
+Application       dependencies, WebSocket
+                                                      updates, work orders
+                  manager
+                  Preprocessing, Isolation Forest, Scores, RUL, explanations,
+Intelligence
+                  Random Forest, SHAP, risk engine risk, alerts
+                  MQTT consumer, POST                 Receives and validates
+Data ingestion
+                  /ingest/readings, ingestion queue   readings, batches storage
+Data source and   Sensors or simulator; MySQL /       Raw readings and all
+storage           PostgreSQL / SQLite                 application data
+
+
+
+                                       12
+Data separation and access control
+Every request carries a JWT. The dependency get_current_user decodes it and rejects unknown
+or inactive users; require_admin protects the administrator endpoints. An engineer may open a
+machine only while holding an open work order for it, so one engineer never sees another’s
+machines, alerts or jobs. Passwords are stored as bcrypt hashes and a username is locked for a
+while after repeated failures.
+
+API gateway
+The REST API is the single entry point for both applications and for devices. Readings are
+accepted at POST /ingest/readings only with the X-API-Key header; browsers are allowed by
+an explicit CORS list and a pattern for the project’s Vercel addresses; and all other routes need
+a bearer token. The main routes are given in Table 3.5.
+
+                                 Table 3.5 Main API routes
+             Route                      Module                          Purpose
+ POST /auth/login                api/auth.py              Log in and receive a JWT
+                                 api/machines.py,         Machine and sensor management;
+ /machines, /sensors
+                                 sensors.py               engineers see their own machines
+                                                          REST ingestion of readings (device
+ POST /ingest/readings           api/readings.py
+                                                          key)
+ GET
+                                 api/readings.py          Reading history for the charts
+ /machines/{id}/readings
+ /alerts,                        api/alerts.py,
+                                                          Alerts and their SHAP explanation
+ /alerts/{id}/explanation        predictions.py
+                                                          Work orders: create, assign, start,
+ /maintenance                    api/maintenance.py
+                                                          complete
+ /notifications                  api/notifications.py     Per-user notifications and read state
+ /dashboard/summary,             api/dashboard.py,        Dashboard figures, reports, CSV
+ /reports                        reports.py               and cost / ROI
+ /users                          api/users.py             User management (administrator)
+ /health, /ws                    main.py, websocket       Status of the service; live updates
+
+Deployment
+For local use, Docker Compose starts the back end, the front end, MySQL, the Mosquitto
+broker and the sensor simulator on one computer. For the hosted demonstration (Figure 3.2) the
+React build is served by Vercel, the FastAPI back end with the trained models runs as a Docker
+
+
+
+                                                13
+web service on Render with a managed PostgreSQL database, and a sensor simulator on any
+computer posts readings to the REST endpoint.
+
+
+
+
+                            Figure 3.2 Deployment architecture
+
+7.3 Module Description
+The application is divided into the modules described below. Table 3.6 maps each page to its
+route and Table 3.7 summarises the modules.
+
+                             Table 3.6 Main pages and routes
+          Route                   Page                               Purpose
+                                                    Sign in; the role decides which
+ /login                 Login
+                                                    application opens
+                        Dashboard / Engineer        Machine health, risk, RUL, live alerts
+ /
+                        home                        and sensor trends
+ /machines,             Machines, Machine           List, add, edit, delete machines; details
+ /machines/:id          detail                      and trends
+                                                    Sensor definitions, units and normal
+ /sensors               Sensors
+                                                    ranges
+                                                    Alert list; SHAP explanation and
+ /alerts, /alerts/:id   Alerts, Explanation
+                                                    recommended action
+ /predictions           Predictions                 Risk and RUL over time
+                                                    Create, assign, filter (administrator); my
+ /maintenance           Work orders
+                                                    jobs (engineer)
+ /reports               Reports                     History, CSV export, cost / ROI estimate
+                                                    Accounts and roles; thresholds,
+ /users, /settings      Users, Settings
+                                                    simulator, model analytics
+
+
+
+
+                                               14
+Data acquisition and preprocessing module
+Readings from MQTT and REST are validated against the sensor definitions, queued and
+written to the database in batches. A per-machine preprocessor removes isolated spikes,
+forward-fills short gaps, scales each value to the sensor’s normal range and assembles one
+frame per sampling instant.
+
+Anomaly detection and RUL modules
+The Isolation Forest scores each frame and the score is calibrated to a 0–1 range and four
+severities. The Random Forest predicts the RUL in frames from the last 30 frames; the result is
+converted to hours, smoothed by a median and given a confidence value.
+
+Explainability, risk and alert modules
+A SHAP TreeExplainer attributes the anomaly score to the six sensors. The risk engine
+combines anomaly, RUL and sensor deviation into a level, applies the RUL safety overrides
+and adds a rule-based recommendation. The alert service creates alerts after the condition
+persists, suppresses duplicates during a cool-down and escalates a higher severity at once.
+
+Work-order and notification modules
+A work order holds the machine, the task, a priority, a due date, the assigned engineer and, at
+the end, the completion notes. The administrator creates and assigns; the engineer can only start
+and complete. Assigning or reassigning creates a notification that is pushed to that engineer
+over the WebSocket and listed under the bell icon.
+
+
+
+
+                                               15
+                                Table 3.7 Summary of modules
+        Module                            What it does                        Main code
+ Authentication            Login, JWT, roles, throttling                api/auth.py, deps.py
+                           MQTT and REST intake, queue, batch
+ Data acquisition                                                       services/ingestion.py
+                           storage
+                           Spike removal, gap filling, scaling,
+ Preprocessing                                                          ml/preprocessing
+                           features
+                           Calibrated Isolation Forest score and        ml/
+ Anomaly detection
+                           severity                                     anomaly_detection
+                           Random Forest (or GRU) RUL with
+ RUL prediction                                                         ml/rul_prediction
+                           confidence
+ Explainability            SHAP share per sensor                        ml/explainability
+                                                                        services/risk.py,
+ Risk and alerts           Risk level, recommendations, alerts
+                                                                        alerts.py
+ Work orders               Create, assign, start, complete, notify      api/maintenance.py
+ Dashboards and                                                         frontend/src,
+                           Live UI, history, CSV, cost / ROI
+ reports                                                                api/reports.py
+
+Data requirements
+The main entities and their important fields are given in Table 3.8, and the risk levels used by
+the risk engine in Table 3.9.
+
+
+
+
+                                               16
+                                Table 3.8 Data requirements
+          Entity                                   Important fields
+                        user_id, username, email, hashed_password, role, is_active,
+ User
+                        last_login_at
+                        machine_id, machine_name, machine_type, location,
+ Machine
+                        installation_date, status
+                        sensor_id, machine_id, sensor_type, unit, normal_min, normal_max,
+ Sensor
+                        status
+ SensorReading          reading_id, sensor_id, timestamp, value
+                        prediction_id, machine_id, anomaly_score, is_anomaly, rul_hours,
+ Prediction
+                        risk_score, risk_level, recommended_action
+                        factor_id, prediction_id, sensor_type, shap_value, contribution,
+ AlertFactor
+                        direction, description
+                        alert_id, machine_id, prediction_id, alert_type, severity, message,
+ Alert
+                        acknowledged
+ MaintenanceLog         log_id, machine_id, user_id, assigned_to_id, action_type, priority,
+ (work order)           status, scheduled_for, started_at, completed_at, completion_notes
+ Notification           notification_id, user_id, machine_id, type, message, is_read
+
+                                    Table 3.9 Risk levels
+         Level           Risk score                               Meaning
+         LOW             Below 0.30          Normal operation; no action
+    MEDIUM            0.30 to below 0.55     Deviation observed; watch the machine
+                                             Likely degradation; plan maintenance (RUL of
+         HIGH         0.55 to below 0.80
+                                             72 h or less forces at least HIGH)
+                                             Immediate action advised (RUL of 24 h or less
+   CRITICAL            0.80 and above
+                                             forces CRITICAL)
+
+7.4 UML Diagrams / Data Flow Diagram
+Use case diagram
+Figure 3.3 shows what each actor can do. The System Administrator and the Maintenance
+Engineer both specialise an abstract Authenticated User that shares the log-in, monitoring and
+alert use cases. The Sensor / Machine sends readings, and the ML Engine, a system actor,
+detects anomalies, predicts the RUL and generates the alert and its explanation.
+
+
+
+
+                                              17
+                                Figure 3.3 Use case diagram
+
+Class diagram
+The application uses classes for its data and for its services. Figure 3.4 shows the main data
+entities: a Machine has many Sensors, each of which records many SensorReadings; a
+Prediction belongs to a Machine and is explained by AlertFactor rows; an Alert is raised from a
+Prediction; a MaintenanceLog is the work order, created by an administrator and assigned to an
+engineer; and a Notification belongs to the user who receives it.
+
+
+
+
+                                              18
+                        Figure 3.4 Class diagram of the data entities
+
+Sequence diagrams
+The sequence in Figure 3.5 follows one reading: the machine sends it, the ingestion validates
+and queues it, a live copy goes to the browser, the preprocessor builds a frame, the models score
+it, the risk engine decides, the result is stored and published, and a click on Explain returns the
+stored SHAP factors. The sequence in Figure 3.6 follows one work order from creation by the
+administrator to completion by the engineer.
+
+
+
+
+                                                19
+Figure 3.5 Sequence diagram from sensor reading to alert
+
+
+
+
+                          20
+                       Figure 3.6 Sequence diagram of a work order
+
+ER diagram
+The data is stored in a relational database accessed through SQLAlchemy; the schema is
+created and upgraded by Alembic migrations 0001 to 0003. The entity-relationship diagram is
+in Figure 3.7 (next page).
+
+
+
+
+                                            21
+Figure 3.7 Entity-relationship diagram
+
+
+
+
+                 22
+Data flow diagram
+Figure 3.8 is the level-1 data flow diagram. The sensor is an external entity, and so are the
+administrator and the engineer. Six processes read and write four data stores: readings,
+predictions with factors and alerts, work orders with notifications, and the master data (users,
+machines, sensors and settings). Process 1.0 validates and stores readings; 2.0 to 4.0 turn them
+into frames, scores and alerts; 5.0 manages work orders and notifications; and 6.0 serves the
+dashboards and reports.
+
+
+
+
+                           Figure 3.8 Level 1 data flow diagram
+
+
+
+
+                                              23
+State diagram
+A work order moves through the states of Figure 3.9. Only the administrator can create,
+reassign or cancel; the engineer can only start an assigned work order and complete one that is
+in progress. Other transitions are refused by the server with HTTP 409.
+
+
+
+
+                         Figure 3.9 State diagram of a work order
+
+7.5 Algorithm / Flowchart
+Processing of a sampling frame
+The processing below runs for every sampling frame of every machine. Raw values are cleaned
+and scaled to each sensor’s normal range. Rolling statistics (24 features: value, rolling mean,
+rolling standard deviation and rate of change of each sensor over the last 10 frames) feed the
+Isolation Forest and the SHAP explainer, and a window of the last 30 frames (30 features: last
+value, mean, standard deviation, slope and maximum per sensor) feeds the RUL model. Figure
+3.10 is the flowchart of the processing.
+
+
+
+
+                                              24
+                    Figure 3.10 Flowchart of the processing of a frame
+
+From alert to completed work order
+Figure 3.11 shows how an alert is handled. The administrator reads the explanation and either
+acknowledges the alert or creates a work order; the engineer is notified, starts the job and
+completes it with notes, and the machine returns to service.
+
+
+
+
+                                              25
+              Figure 3.11 Flowchart of the alert-to-work-order workflow
+
+Algorithms
+
+ Algorithm 1: Anomaly detection (Isolation Forest [6] with a calibrated score)
+ 1. Training: collect healthy frames; clean and scale each sensor value to its normal range;
+    compute the 24 rolling features.
+ 2. Fit an Isolation Forest (200 trees) on healthy frames only.
+ 3. On a validation split: lo = median raw score of healthy frames; thr = 99th percentile of
+    healthy frames; hi = 95th percentile of clearly faulty frames.
+ 4. Inference: raw = −score_samples(features); ema = 0.5 · ema + 0.5 · raw to suppress
+    flicker.
+ 5. anomaly_score = clip((ema − lo) / (hi − lo), 0, 1); is_anomaly = (ema ≥ thr); severity =
+    third of the span thr to hi.
+
+
+ Algorithm 2: Remaining Useful Life prediction (Random Forest [7])
+
+
+                                             26
+1. Take the last 30 frames of the machine (edge-padded while the history is shorter).
+2. Summarise each sensor over the window as last, mean, standard deviation, slope and
+   maximum: 30 features.
+3. Every tree predicts the RUL in frames; the mean is the estimate and the spread gives
+   the confidence.
+4. Keep the latest predictions and use their median, so that one noisy estimate does not
+   move the dashboard.
+5. rul_hours = median_frames × hours_per_frame; a value at the cap (200 frames, 100 h)
+   means “healthy, at least the horizon”.
+
+
+Algorithm 3: Risk assessment and alert generation
+1. rul_risk = clip(1 − rul_hours / horizon, 0, 1) · (0.6 + 0.4 · confidence); dev_risk =
+   clip((max|z| − 1) / 2, 0, 1).
+2. risk_score = 0.50 · anomaly_score + 0.35 · rul_risk + 0.15 · dev_risk (weights can be
+   changed by the administrator).
+3. level = CRITICAL if score ≥ 0.80, HIGH if ≥ 0.55, MEDIUM if ≥ 0.30, otherwise
+   LOW.
+4. Safety override, only if the anomaly model flags the machine or a sensor is outside its
+   range: RUL ≤ 24 h gives at least CRITICAL; RUL ≤ 72 h gives at least HIGH.
+5. Explain with SHAP; add the rule-based recommendation for the level and the cause.
+6. Create an alert only after the condition persisted for the configured frames; suppress
+   duplicates during the cool-down; escalate at once when a higher severity appears.
+
+
+
+
+                                           27
+                                  CHAPTER 4
+                               IMPLEMENTATION
+
+8.1 Implementation Details
+PredictiveX is a Python back end, a JavaScript front end and a separate machine-learning
+package shared by the training scripts and the back end. The back end (backend/app) is
+organised by responsibility: api holds one router per resource, models the SQLAlchemy tables,
+services the ingestion queue, the analysis pipeline, the risk engine, recommendations and alert
+handling, and websocket the connection manager. At start-up (lifespan) the application applies
+the database migrations, creates the first administrator from environment variables, loads the
+trained models, starts the ingestion worker and, if enabled, the MQTT consumer.
+
+The ml package holds the synthetic run-to-failure data generator, the preprocessing, the models,
+the explainer and the evaluation code. Models are trained once, or baked into the Docker image
+at build time, and loaded at start-up. A sensor simulator publishes readings over MQTT or posts
+them to the REST endpoint, and can replay the real MetroPT-3 data.
+
+The front end (frontend/src) is a single-page application. After login the user is routed to the
+administrator shell with a sidebar or to the engineer shell with a bottom tab bar for phones. A
+WebSocket hook (useLive) keeps a live store of readings, predictions, alerts and notifications,
+and REST calls go through one API client that attaches the JWT and turns errors into readable
+messages. The implementation follows four ideas:
+
+   •   Service layer. Pages never talk to the network directly; they use the API client and
+       hooks.
+   •   Role shells. The same routes open different pages for the administrator and the
+       engineer.
+   •   Rules in code. Risk, alert and recommendation rules are plain functions with unit tests.
+   •   Safe by default. Destructive actions use an in-app confirmation; forms validate input
+       (for example dropdowns for machine type and location and a date check).
+
+
+
+
+                                              28
+Code size
+                                 Table 4.1 Code size by folder
+                 Folder                               Role                        Lines
+ backend/app                             API, models, services                    3,693
+                                         Data, features, models,
+ ml                                                                               1,436
+                                         explainer
+                                         Sensor simulator and
+ backend/simulator                                                                 513
+                                         replay
+ database/migrations                     Alembic migrations                        367
+ frontend/src/pages                      Pages                                    1,782
+ frontend/src/components                 Shared components                         633
+                                         Hooks, API client, unit
+ frontend/src (hooks, services, tests)                                             569
+                                         tests
+                                         pytest, role and
+ backend/tests                                                                    1,433
+                                         performance scripts
+
+8.2 Module Implementation
+The key modules are explained below with their code. The listings of the other files are in the
+Appendices.
+
+Data acquisition (services/ingestion.py)
+Readings from MQTT and REST are handed to IngestionService.submit, which only puts them
+on a bounded queue so that devices are never blocked. A worker thread validates each reading
+against the sensor cache, publishes it live and groups readings into frames. flush writes the
+buffered readings in one bulk insert. If a sensor was deleted while its readings were in flight,
+only that sensor’s readings are dropped and the rest of the batch is still stored (a defect found by
+the load test and fixed).
+
+ def submit(self, reading: ReadingIn) -> bool:
+     try:
+          self._q.put_nowait(reading)
+          return True
+     except queue.Full:
+          self.stats["dropped_queue_full"] += 1
+          return False
+
+ def flush(self) -> None:
+     with self._lock:
+          if not self._buffer:
+              return
+          batch, self._buffer = self._buffer, []
+     try:
+          self._store(batch)
+          self.stats["stored"] += len(batch)
+     except IntegrityError:
+          # a sensor/machine was deleted while its readings were in flight: keep everyone
+          # else's readings, drop only those
+
+
+
+
+                                                 29
+         by_sensor: dict[int, list[dict]] = {}
+         for row in batch:
+             by_sensor.setdefault(row["sensor_id"], []).append(row)
+         for rows in by_sensor.values():
+             try:
+                  self._store(rows)
+                  self.stats["stored"] += len(rows)
+             except IntegrityError:
+                  self.stats["dropped_inactive"] += len(rows)
+         logger.warning("Dropped readings of sensors that no longer exist (batch of %d)",
+                         len(batch))
+     except Exception: # noqa: BLE001
+         self.stats["errors"] += 1
+         logger.exception("Failed to store %d readings", len(batch))
+
+
+
+
+Anomaly detection (ml/anomaly_detection/model.py)
+The Isolation Forest is trained on healthy frames only. Its raw score is mapped to a 0–1 anomaly
+score with percentiles measured on a validation split: the median healthy score maps to 0, the
+99th percentile of healthy frames is the alarm threshold (about 1% false alarms) and the 95th
+percentile of clearly faulty frames maps to 1.
+
+ @classmethod
+ def fit(cls, X_healthy: np.ndarray, X_val: np.ndarray, health_val: np.ndarray,
+         n_estimators: int = 200, max_samples: int = 1024, seed: int = 42) ->
+ "AnomalyDetector":
+     model = IsolationForest(n_estimators=n_estimators, max_samples=min(max_samples,
+              len(X_healthy)),
+                               contamination="auto", random_state=seed, n_jobs=-1)
+     model.fit(X_healthy)
+     raw = -model.score_samples(X_val)
+     healthy = raw[health_val == 0.0]
+     faulty = raw[health_val >= 0.7]
+     lo = float(np.percentile(healthy, 50))
+     thr = float(np.percentile(healthy, 99))
+     hi = float(np.percentile(faulty, 95)) if len(faulty) else thr * 1.5
+     if hi <= thr:
+         hi = thr + max(1e-3, 0.5 * (thr - lo))
+     cal = {"lo": lo, "threshold": thr, "hi": hi,
+            "severity_cuts": [thr, thr + (hi - thr) / 3.0, thr + 2.0 * (hi - thr) / 3.0]}
+     meta = {
+         "algorithm": "IsolationForest", "n_estimators": n_estimators, "max_samples":
+ model.max_samples_,
+         "n_features": X_healthy.shape[1], "train_rows": int(len(X_healthy)), "seed": seed,
+         "trained_at": datetime.now(timezone.utc).isoformat(),
+     }
+     return cls(model, cal, meta)
+
+
+
+
+Analysis pipeline (services/pipeline.py)
+For every completed frame the pipeline computes the rolling features, scores them, smooths the
+score over consecutive frames and asks the RUL model for a prediction on the last 30 frames.
+The median of the recent predictions is used so that one noisy estimate does not move the
+dashboard.
+
+ # 1) anomaly detection (score smoothed over consecutive frames to suppress flicker)
+ feats = anomaly_features_last(history)
+ raw = float(reg.anomaly.raw_scores(feats)[0])
+ st.raw_ema = raw if st.raw_ema is None else 0.5 * st.raw_ema + 0.5 * raw
+ anomaly = reg.anomaly.from_raw(st.raw_ema)
+
+ # 2) remaining useful life
+ rul_h = rul_lo = rul_hi = conf = None
+ at_cap = False
+ if reg.rul is not None and len(history) >= MIN_WINDOW_FRAMES:
+     p = reg.rul.predict_window(make_window(history))
+     st.rul_hist.append(p)
+     med = float(np.median([x.rul_frames for x in st.rul_hist]))
+     rul_h, rul_lo, rul_hi = med * hpf, p.low_frames * hpf, p.high_frames * hpf
+     conf, at_cap = p.confidence, med >= RUL_CAP_FRAMES - 1.0
+
+
+
+
+                                                 30
+Risk engine (services/risk.py)
+The risk engine fuses the anomaly score, the RUL risk (scaled by the model’s confidence) and
+the deviation of the most abnormal sensor into one score. Thresholds and weights are editable
+by the administrator. A short predicted RUL forces at least HIGH or CRITICAL, but only when
+the anomaly model or a sensor outside its range corroborates it.
+
+ def assess(anomaly_score: float, rul_hours: float | None, rul_confidence: float | None,
+             rul_at_cap: bool,
+             z_last: np.ndarray, observed_mask: np.ndarray, horizon_hours: float, cfg:
+ RiskConfig,
+             anomaly_flag: bool = True) -> RiskAssessment:
+     w = cfg.weights
+     reasons: list[str] = []
+     active_z = np.abs(z_last[observed_mask]) if observed_mask.any() else np.zeros(1)
+     max_z = float(active_z.max())
+     dev_risk = float(np.clip((max_z - 1.0) / 2.0, 0.0, 1.0))
+
+     parts, weights = [anomaly_score, dev_risk], [w.anomaly, w.deviation]
+     rul_risk = None
+     if rul_hours is not None:
+         rul_risk = float(np.clip(1.0 - rul_hours / horizon_hours, 0.0, 1.0))
+         conf = 1.0 if rul_confidence is None else float(rul_confidence)
+         parts.append(rul_risk * (0.6 + 0.4 * conf))
+         weights.append(w.rul)
+     wsum = sum(weights)
+     score = float(sum(p * wt for p, wt in zip(parts, weights)) / wsum) if wsum > 0 \
+         else 0.0
+
+     level = "CRITICAL" if score >= cfg.critical_threshold else "HIGH" \
+         if score >= cfg.high_threshold \
+         else "MEDIUM" if score >= cfg.medium_threshold else "LOW"
+
+     # RUL safety overrides: a short remaining life must never be reported as low risk.
+     # To avoid acting on a
+     # lone model estimate, they require corroboration: the anomaly model flags the
+     # machine, or a sensor is
+     # outside its normal range.
+     corroborated = anomaly_flag or max_z > 1.0
+     if rul_hours is not None and not rul_at_cap and corroborated:
+         if rul_hours <= cfg.critical_rul_hours \
+             and level_rank(level) < level_rank("CRITICAL"):
+             level = "CRITICAL"
+             reasons.append(f"predicted RUL {rul_hours:.0f} h is below the critical limit
+ ({cfg.critical_rul_hours:.0f} h)")
+         elif rul_hours <= cfg.high_rul_hours and level_rank(level) < level_rank("HIGH"):
+             level = "HIGH"
+             reasons.append(f"predicted RUL {rul_hours:.0f} h is below the high-risk limit
+ ({cfg.high_rul_hours:.0f} h)")
+     floor = {"LOW": 0.0, "MEDIUM": cfg.medium_threshold, "HIGH": cfg.high_threshold,
+              "CRITICAL": cfg.critical_threshold}[level]
+     return RiskAssessment(max(score, floor), level, float(anomaly_score), rul_risk,
+                            dev_risk, reasons)
+
+
+
+
+Explainability (ml/explainability/shap_explainer.py)
+A SHAP TreeExplainer attributes the Isolation Forest’s decision to its 24 features. The values
+are summed per sensor, only the contributions that push toward “anomalous” are kept, and each
+sensor’s share is reported with its most influential feature. This is how the interface can say that
+pressure contributes 45% and vibration 27% to an alert.
+
+ def explain(self, features: np.ndarray, top_k: int = 4,
+             min_share: float = 0.03) -> list[SensorFactor]:
+     with warnings.catch_warnings():
+         warnings.simplefilter("ignore")
+         sv = np.asarray(self._explainer.shap_values(np.atleast_2d(features)))[0]
+     push = -sv # + => towards anomalous
+     per_sensor = {s: float(push[cols].sum()) for s, cols in self._sensor_cols.items()}
+     drivers = {s: v for s, v in per_sensor.items() if v > 0}
+
+
+
+
+                                                31
+     total = sum(drivers.values())
+     if total <= 0:
+         return []
+     out: list[SensorFactor] = []
+     for s, v in sorted(drivers.items(), key=lambda kv: -kv[1]):
+         share = v / total
+         if share < min_share:
+             continue
+         cols = self._sensor_cols[s]
+         best = cols[int(np.argmax(push[cols]))]
+         out.append(SensorFactor(s, v, share, ANOMALY_FEATURE_NAMES[best],
+                                  feature_kind(ANOMALY_FEATURE_NAMES[best])))
+     return out[:top_k]
+
+
+
+
+Authentication and access control (api/deps.py)
+Every protected endpoint depends on get_current_user, which decodes the JWT, loads the user
+and rejects inactive accounts. Administrator endpoints depend on require_admin. An engineer
+may open a machine only while holding an open work order for it, which is enforced by
+check_machine_access and engineer_machine_ids.
+
+ def get_current_user(token: str | None = Depends(oauth2_scheme),
+                      db: Session = Depends(get_db)) -> User:
+     user = user_from_token(db, token)
+     if not user:
+         raise HTTPException(
+             status_code=status.HTTP_401_UNAUTHORIZED,
+             detail="Invalid or expired credentials",
+             headers={"WWW-Authenticate": "Bearer"},
+         )
+     return user
+
+ def require_admin(user: User = Depends(get_current_user)) -> User:
+     if user.role != "admin":
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                              detail="Administrator role required")
+     return user
+
+ def engineer_machine_ids(db: Session, user: User) -> list[int]:
+     """Machines an engineer may see: those with an open (scheduled / in progress) work
+     order assigned to them."""
+     return [mid for (mid,) in db.execute(
+         select(MaintenanceLog.machine_id)
+         .where(MaintenanceLog.assigned_to_id == user.user_id,
+                MaintenanceLog.status.in_(ACTIVE_WORK_ORDER)).distinct()
+     ).all()]
+
+ def check_machine_access(db: Session, machine: Machine, user: User) -> None:
+     """Engineers may only act on machines they have an open work order for; admins see
+     everything."""
+     if user.role == "engineer" and machine.machine_id not in engineer_machine_ids(db,
+             user):
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                             detail="You have no open work order for this machine")
+
+
+
+
+Work-order rules (api/maintenance.py)
+update_work_order enforces who may change what. An engineer may change only the status
+and the completion notes of their own work orders and only from To do to In progress to
+Completed; anything else returns 403 or 409. A status change keeps the machine status and the
+prediction state consistent, and a reassignment notifies the new engineer.
+
+ @router.put("/{log_id}", response_model=MaintenanceOut)
+ def update_work_order(log_id: int, body: MaintenanceUpdate, request: Request,
+                       db: Session = Depends(get_db),
+                       user: User = Depends(get_current_user)):
+     log = db.get(MaintenanceLog, log_id)
+     if not log:
+         raise HTTPException(404, "Work order not found")
+
+
+
+
+                                              32
+     data = body.model_dump(exclude_unset=True)
+     prev, prev_assignee = log.status, log.assigned_to_id
+
+     if user.role == "engineer":
+         if log.assigned_to_id != user.user_id:
+             raise HTTPException(403, "This work order is not assigned to you")
+         if set(data) - {"status", "completion_notes"}:
+             raise HTTPException(403,
+                                 "Engineers can only start or complete their work orders and
+ add notes")
+         new_status = data.get("status")
+         if new_status is not None and new_status != log.status \
+             and new_status not in ENGINEER_TRANSITIONS.get(log.status, set()):
+             raise HTTPException(409,
+                                 f"A work order that is '{log.status}' cannot move to
+ '{new_status}'")
+         if log.status in ("completed", "cancelled"):
+             raise HTTPException(409, f"This work order is already {log.status}")
+     elif "assigned_to_id" in data and data["assigned_to_id"] is not None:
+         _engineer_or_400(db, data["assigned_to_id"])
+
+     for k, v in data.items():
+         if k == "assigned_to_id":
+             log.assigned_to_id = v # None = unassign
+         elif v is not None:
+             setattr(log, k, _utc(v) if k == "scheduled_for" else v)
+     _apply_machine_effects(request, db, log, previous_status=prev)
+     db.commit()
+     if user.role != "engineer" and log.assigned_to_id \
+         and log.assigned_to_id != prev_assignee and log.status in ACTIVE_WORK_ORDER:
+         _notify_assignment(db, log, db.get(Machine, log.machine_id),
+                             reassigned=prev_assignee is not None)
+     return to_out(db, [log])[0]
+
+
+
+
+8.3 Tools and Technologies Used
+The libraries, frameworks and services used are listed in Table 4.2 and the commands used to
+run the project in Table 4.3. The code was written in Visual Studio Code, version-controlled
+with Git and GitHub [14], run in containers with Docker Desktop, tested with pytest, Vitest and
+headless Google Chrome, and debugged with the Chrome developer tools.
+
+
+
+
+                                              33
+                     Table 4.2 Libraries, frameworks and services
+             Item                                          Purpose
+FastAPI [11], Uvicorn,
+                                 REST endpoints, validation, WebSocket
+Pydantic
+SQLAlchemy 2, Alembic            ORM and database migrations
+PyJWT, bcrypt                    Token login and password hashing
+paho-mqtt, Eclipse Mosquitto
+                                 MQTT messaging
+[13]
+scikit-learn [10], NumPy,
+                                 Isolation Forest, Random Forest, features
+pandas
+SHAP [4]                         Explanation of each alert
+React [12], React Router         User interface and routing
+Vite, Bootstrap 5, Recharts      Build tool, styling, live charts
+MySQL, PostgreSQL, SQLite        Relational storage
+Docker Compose, Vercel,
+                                 Local and cloud deployment
+Render
+
+                                Table 4.3 Run commands
+                Command                                       What it does
+docker compose --profile demo up -d --      Starts MySQL, Mosquitto, API, dashboard and
+build                                       simulator
+python -m uvicorn app.main:app --port
+                                            Runs the back end without Docker
+8000
+                                            Feeds the demo machines with simulated
+python -m simulator.run --scenario demo
+                                            readings
+npm run dev / npm run build                 Starts / builds the React front end
+python -m pytest                            Runs the back-end tests
+npm test                                    Runs the front-end unit tests
+                                            Runs the browser end-to-end tests with
+python docs/testing/ui_e2e.py
+                                            screenshots
+
+
+
+
+                                            34
+                                 CHAPTER 5
+                            RESULTS AND TESTING
+
+9.1 Screenshots and Outputs
+Figures 5.1 to 5.8 show the main screens of the running application. They were captured by the
+automated browser tests, so the data on the screens is the demonstration data that the simulator
+produced.
+
+
+
+
+                                    Figure 5.1 Login page
+
+
+
+
+                            Figure 5.2 Administrator dashboard
+
+
+
+                                              35
+Figure 5.3 Add machine form with type and location dropdowns
+
+
+
+
+Figure 5.4 Explainable alert with contributing sensors and action
+
+
+
+
+                               36
+    Figure 5.5 Create work order form
+
+
+
+
+Figure 5.6 Reports with the cost / ROI panel
+
+
+
+
+                    37
+                   Figure 5.7 Model analytics and real-data benchmarks
+
+
+
+
+       (a) home              (b) notification         (c) work order          (d) completion
+                           Figure 5.8 Engineer mobile application
+
+9.2 Testing and Validation
+The logic of PredictiveX is tested at five levels. Unit and API integration tests (pytest) call the
+real routers with a throw-away database and the real trained models; frontend unit tests (Vitest)
+check the helpers and the API client; a script drives the running system with an administrator
+and three engineers and checks that each engineer sees only their own data; a headless Chrome
+browser clicks through the finished interface and saves a screenshot per case; and a
+performance script measures response time, concurrency and throughput. In total 177 test cases
+
+
+                                                38
+were run and all of them passed. The complete list is in the separate Testing and Test Cases
+Report; Table 5.1 shows a representative selection, with the expected and the observed result of
+each.
+
+                              Table 5.1 Test cases and results
+           Function /
+ No.                               Input             Expected result    Actual result    Result
+           endpoint
+                           Valid username and 200, JWT and              200, JWT and
+  1     POST /auth/login                                                                  Pass
+                           password           user profile              user profile
+  2     POST /auth/login Wrong password              401                401               Pass
+                           No token; forged,
+  3     GET /machines      tampered and              401                401               Pass
+                           expired tokens
+        POST               Missing or wrong
+  4                                                  401                401               Pass
+        /ingest/readings   device key
+                           Sensor deleted            Other readings     Other readings
+  5     Ingestion                                                                         Pass
+                           inside a batch            still stored       stored
+        Anomaly            Healthy versus            Faulty frames      Faulty frames
+  6                                                                                       Pass
+        detector           faulty frames             score higher       scored higher
+                           Simulated bearing         Faulty sensor      Vibration
+  7     SHAP explainer                                                                    Pass
+                           fault                     ranked first       ranked first
+                                                     Risk up, RUL       Risk up, RUL
+  8     Pipeline           Degrading machine         down, alert with   down, alert       Pass
+                                                     factors            with factors
+        POST               Engineer creates a
+  9                                                  403                403               Pass
+        /maintenance       work order
+        PUT
+                           Engineer cancels or
+  10    /maintenance/{id                             409                409               Pass
+                           skips a state
+        }
+                           Engineer A opens
+        Engineer                                     403 on every       403 on every
+  11                       engineer B’s                                                   Pass
+        isolation                                    endpoint           endpoint
+                           machine
+                           20 simultaneous           95th percentile
+  12    Performance                                                     307 ms            Pass
+                           users                     under 1000 ms
+
+Table 5.2 summarises the results by area.
+
+
+
+
+                                                39
+                           Table 5.2 Summary of test results by area
+                      Area                              Cases        Passed           Failed
+ Authentication, roles and security                      31            31                0
+ Data ingestion (MQTT and REST)                          9              9                0
+ Machines and sensors                                    3              3                0
+ ML models, explainer and pipeline                       17            17                0
+ Work orders, notifications and reports                  5              5                0
+ Frontend unit tests (Vitest)                            22            22                0
+ Role and security checks on the live system             56            56                0
+ Browser end-to-end (UI) cases                           28            28                0
+ Performance and load checks                             6              6                0
+ Total                                                  177            177               0
+
+Scope of the testing
+    •    The tests cover the business rules, the API, the user interface and the access rules of the
+         running system; the model tests check behaviour (for example that a faulty sensor is
+         ranked first), not clinical or plant safety.
+    •    The pipeline tests feed simulated machines through the real models; the real-data
+         benchmarks in Section 9.3 are a separate check.
+    •    The hosted Vercel and Render version was not load-tested; its login and CORS settings
+         are covered by the API tests.
+    •    Performance figures come from one developer computer with one back-end instance.
+
+Testing also found six defects, which were fixed and are protected by regression tests (Table
+5.3).
+
+
+
+
+                                                  40
+                  Table 5.3 Defects found during testing and their fixes
+ ID                      Defect                                        Fix
+       The cost / ROI report took about 3 s
+                                                    The report no longer loads predictions;
+ D1    because it loaded every stored prediction
+                                                    the response time is now about 10 ms.
+       of the last 7 days.
+       A machine deleted while its readings were The batch is stored sensor by sensor on
+ D2    queued made the database reject the       a foreign-key error; only the deleted
+       whole batch.                              sensor’s readings are dropped.
+       Delete and cancel confirmations used the     An in-app confirmation dialog is used
+ D3
+       browser’s own pop-up.                        for every destructive action.
+       The installation date accepted a six-digit   Year limited to four digits with a range
+ D4    year; the due date was a locale-dependent    check; due date is a date, a 24-hour time
+       box.                                         and presets.
+       A machine added in the interface stayed      The simulator re-reads the list every 30
+ D5    Offline because the simulator read the       s; a machine that never reported shows
+       machine list only at start-up.               “Awaiting data”.
+       The dashboard charts defaulted to the
+                                                    The default is the riskiest machine that
+ D6    riskiest machine even if it had never
+                                                    is actually reporting.
+       reported.
+
+9.3 Results and Discussion
+All 177 test cases passed. Table 5.4 gives the accuracy of the models on machines held out
+during training and on two public real-world data sets [8], [9], and Table 5.5 the performance
+measured on the local Docker stack.
+
+
+
+
+                                               41
+                            Table 5.4 Model evaluation results
+             Measure                           Result                      Data
+                                                               Held-out simulated
+Anomaly: precision / recall / F1     0.82 / 0.99 / 0.90
+                                                               machines
+Anomaly: false-alarm rate on                                   Held-out simulated
+                                     1.45%
+healthy data                                                   machines
+                                                               Held-out simulated
+RUL: MAE / RMSE (frames)             11.9 / 20.9
+                                                               machines
+RUL baseline (training mean):                                  Held-out simulated
+                                     55.7 frames
+MAE                                                            machines
+RUL on NASA C-MAPSS                                            Public turbofan data, 100
+                                     12.4 / 9.6 cycles
+FD001: RMSE / MAE                                              engines
+Anomaly on MetroPT-3: ROC-                                     Real metro compressor,
+                                     0.975; 4 of 4
+AUC; failures detected                                         2020
+
+                               Table 5.5 Performance results
+               Measure                               Target                Result
+Read endpoints, 95th percentile            < 500 ms              59 ms (worst endpoint)
+20 simultaneous users, 95th percentile < 1000 ms                 307 ms (23.9 requests/s)
+Ingestion throughput                       >= 50 readings/s      118 readings/s
+Reading to dashboard (WebSocket),
+                                           < 250 ms              68 ms
+95th percentile
+Cost / ROI report, 95th percentile         < 500 ms              14 ms
+
+Discussion
+   •   Detection. On simulated machines the anomaly detector finds 99% of the faults with
+       about 1.5% false alarms on healthy data. On the real MetroPT-3 compressor it detects
+       all four documented failures, but window-level precision is modest and the alarms came
+       10 to 40 minutes after the documented failure periods began, so there was no early
+       warning on those air-leak events.
+   •   Prediction. The Random Forest’s error is about four times lower than the best naive
+       baseline overall and 12 to 16 times lower near failure, which is where it matters. On
+       NASA C-MAPSS it lies in the usual range for this kind of model.
+   •   Explainability. The SHAP shares point at the sensor that was actually faulty in the
+       tests, and the alert page shows them with the observed value and the normal range.
+
+
+
+
+                                               42
+   •   Security and access. Every endpoint refuses requests without a token, engineers cannot
+       reach admin endpoints or other engineers’ data, and attack-style input fails cleanly.
+   •   Speed. Responses are fast, ingestion handles about 100 readings per second on one
+       instance, and a reading reaches the dashboard in about 55 ms.
+
+Limitations found
+   •   The live demonstration is fed by a simulator, so accuracy on simulated machines is not
+       evidence of accuracy on real equipment; the real-data benchmarks give weaker
+       numbers.
+   •   Performance was measured on one developer computer, not on a plant-sized
+       installation.
+   •   The recommendations are rule-based and need review by a maintenance engineer
+       before real use.
+
+
+
+
+                                              43
+                       CHAPTER 6
+           CONCLUSION AND FUTURE ENHANCEMENT
+
+10.1 Conclusion
+PredictiveX shows that one application can cover the whole path from a sensor reading to a
+repaired machine. It detects abnormal behaviour early, predicts the remaining useful life,
+explains every alert in terms of sensors, and turns the alert into an assigned and tracked work
+order. The administrator and the engineer each get an application suited to their work, and an
+engineer sees only the machines for which they hold an open job.
+
+Achievements
+   •   A complete full stack system: secured REST API, MQTT and REST ingestion, two
+       trained models with an explainer and a risk engine, a React administrator dashboard and
+       a mobile engineer application.
+   •   A closed maintenance loop with notifications, reports and a cost view that separates
+       measured values from assumptions.
+   •   A test suite of 177 cases at five levels, all passing, with six defects found and fixed along
+       the way.
+   •   Docker-based deployment and a hosted demonstration on Vercel and Render.
+
+Limitations
+   •   The data is simulated, so accuracy on real equipment is not proven; independent
+       benchmarks are reported openly.
+   •   Work orders are assigned by the administrator; there is no automatic assignment.
+   •   The recommendation rules are advice, not a certified maintenance standard.
+
+What I learned
+The project taught me to organise a large code base into routers, services and models, to design
+role-based security from the first line, to combine machine-learning models with the
+engineering needed to run them live, and to test a system at several levels, from a single
+function to a real browser. It also showed how much honest reporting matters: the benchmark
+on real data was weaker than the simulated results, and saying so is part of a trustworthy result.
+
+
+
+
+                                               44
+10.2 Future Enhancements
+  •    Pilot on a real plant and retrain the models on real, labelled run-to-failure data; add per-
+       machine-type models.
+  •    Assign work orders automatically to the most suitable available engineer.
+  •    Add digital-twin views and what-if simulation of maintenance timing.
+  •    Run the models on edge gateways for plants with limited connectivity.
+  •    Add TLS and authentication for MQTT, and connect OPC UA and PLC gateways.
+  •    Link spare parts and inventory, and schedule related jobs together.
+  •    Build a native mobile application with push notifications and offline completion.
+
+                             Table 6.1 Roadmap of future work
+ No.          Phase                            Work                               Result
+  1    Data                  Pilot on a real plant; retrain on real data   Proven accuracy
+  2    Automation            Automatic work-order assignment               Faster response
+                                                                           Works offline and
+  3    Edge                  Models on gateways; TLS for MQTT
+                                                                           securely
+                                                                           One maintenance
+  4    Integration           OPC UA, PLC, spare-part inventory
+                                                                           system
+                                                                           Reach on the shop
+  5    Mobile                Native app with push notifications
+                                                                           floor
+
+
+
+
+                                               45
+                     REFERENCES / BIBLIOGRAPHY
+[1]   Choi, H., Kim, D., Kim, J., Kim, J., & Kang, P. (2022). Explainable anomaly detection
+      framework for predictive maintenance in manufacturing systems. Applied Soft
+      Computing, 125, 109147. DOI: 10.1016/j.asoc.2022.109147.
+
+[2]   Xu, T., Han, G., Zhu, H., Taleb, T., & Peng, J. (2024). Multi-Resolution LSTM-Based
+      Prediction Model for Remaining Useful Life of Aero-Engine. IEEE Transactions on
+      Vehicular Technology, 73(2), 1931–1941. DOI: 10.1109/TVT.2023.3319377.
+
+[3]   Khalifeh, A., & AlMeqdadi, S. (2024). Machine Learning-Based Remaining Useful
+      Life Predictions and Its Application on Predictive Maintenance. 2024 International
+      Conference    on   Research     and   Education    in   Mechatronics   (REM).     DOI:
+      10.1109/REM63063.2024.10735638.
+
+[4]   Lundberg, S. M., & Lee, S.-I. (2017). A Unified Approach to Interpreting Model
+      Predictions. Advances in Neural Information Processing Systems (NeurIPS).
+
+[5]   Cabello de los Cobos de Toro, L., Lamo, P., & Rainer, J. J. (2026). An explainable and
+      agnostic AutoML-based framework for multi-objective predictive maintenance. Array,
+      31, 101117. DOI: 10.1016/j.array.2026.101117.
+
+[6]   Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2008). Isolation Forest. Proceedings of the 8th
+      IEEE International Conference on Data Mining (ICDM), 413–422.
+
+[7]   Breiman, L. (2001). Random Forests. Machine Learning, 45(1), 5–32.
+
+[8]   Saxena, A., Goebel, K., Simon, D., & Eklund, N. (2008). Damage propagation
+      modeling for aircraft engine run-to-failure simulation. International Conference on
+      Prognostics and Health Management (PHM).
+
+[9]   Veloso, B., Ribeiro, R. P., Gama, J., & Pereira, P. M. (2022). The MetroPT dataset for
+      predictive maintenance. Scientific Data, 9, 764.
+
+[10] Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. Journal of
+      Machine Learning Research, 12, 2825–2830.
+
+[11] FastAPI documentation. https://fastapi.tiangolo.com
+
+[12] React documentation. https://react.dev
+
+[13] Eclipse Mosquitto MQTT broker. https://mosquitto.org
+
+
+
+                                              46
+[14] Source code: PredictiveX. https://github.com/PavithraM-14/PredictiveX
+
+
+
+
+                                           47
+                       APPENDICES (SOURCE CODE)
+                                       (Source Code)
+
+                             Source code and project structure
+                       Repository: github.com/PavithraM-14/PredictiveX
+
+1. Project Structure
+The main folders and files of the project:
+ predictivex/
+ |-- backend/
+ |   |-- app/
+ |   |   |-- api/           auth, users, machines, sensors, readings, predictions,
+ |   |   |                  alerts, maintenance (work orders), notifications,
+ |   |   |                  dashboard, reports, admin, deps (JWT + roles)
+ |   |   |-- models/        SQLAlchemy tables: user, machine, sensor, prediction,
+ |   |   |                  alert, maintenance, notification, app_setting
+ |   |   |-- schemas/       Pydantic request/response models
+ |   |   |-- services/      ingestion, pipeline, risk, recommendation, alerts,
+ |   |   |                  summary, sensor_cache, live_state, config_store
+ |   |   |-- ml/            model registry (loads trained models at start-up)
+ |   |   |-- mqtt/          MQTT consumer
+ |   |   |-- websocket/     WebSocket connection manager
+ |   |   |-- config.py database.py security.py seed.py migrate.py main.py
+ |   |-- simulator/         sensor simulator (MQTT or REST), replay of MetroPT-3
+ |   |-- tests/             pytest suite, live role/security and performance scripts
+ |   |-- Dockerfile requirements.txt pytest.ini
+ |-- ml/
+ |   |-- data_generation/   synthetic run-to-failure generator
+ |   |-- preprocessing/     cleaning, scaling, feature extraction
+ |   |-- anomaly_detection/ Isolation Forest + calibration
+ |   |-- rul_prediction/    Random Forest and GRU RUL models
+ |   |-- explainability/    SHAP explainer
+ |   |-- evaluation/ training/   metrics and training scripts
+ |-- database/migrations/   Alembic migrations 0001 - 0003
+ |-- frontend/
+ |   |-- src/
+ |   |   |-- components/    layouts, notification bell, work-order modal, confirm dialog
+ |   |   |-- pages/         dashboard, machines, sensors, alerts, predictions,
+ |   |   |    |-- engineer/ work orders, reports, users, settings, engineer pages
+ |   |   |-- hooks/         useApi, useLive (WebSocket), useMachineData
+ |   |   |-- services/      api client, auth, formatting helpers
+ |   |   |-- tests/         Vitest unit tests
+ |   |-- package.json vite.config.js vercel.json
+ |-- docker/                Mosquitto configuration, backend entrypoint
+ |-- docs/testing/          test report, UI end-to-end tests, screenshots
+ |-- docker-compose.yml render.yaml README.md .env.example
+
+
+
+
+2. Database Connection (backend/app/database.py)
+The SQLAlchemy engine supports MySQL, PostgreSQL and SQLite.
+ def _make_engine(url: str):
+     kwargs: dict = {"pool_pre_ping": True, "future": True}
+     if url.startswith("sqlite"):
+         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
+     else:
+         kwargs.update(pool_size=5, max_overflow=10,
+                       pool_recycle=1800) # small managed databases allow few connections
+     eng = create_engine(url, **kwargs)
+     if url.startswith("sqlite"):
+
+         @event.listens_for(eng, "connect")
+         def _sqlite_pragmas(dbapi_conn, _): # pragma: no cover - trivial
+             cur = dbapi_conn.cursor()
+             cur.execute("PRAGMA foreign_keys=ON")
+             cur.execute("PRAGMA journal_mode=WAL")
+             cur.execute("PRAGMA synchronous=NORMAL")
+             cur.close()
+
+     return eng
+
+ def get_db() -> Iterator[Session]:
+     db = SessionLocal()
+     try:
+          yield db
+     finally:
+
+
+
+
+                                             48
+         db.close()
+
+
+
+
+3. Environment Variables (.env.example)
+Placeholder values only; no real secret is stored in the repository.
+ MYSQL_ROOT_PASSWORD=change-me-root
+ MYSQL_DATABASE=predictivex
+ MYSQL_USER=predictivex
+ MYSQL_PASSWORD=change-me-db
+ DATABASE_URL=mysql+pymysql://predictivex:change-me-db@mysql:3306/predictivex
+ JWT_SECRET=replace-with-a-long-random-string
+ JWT_ALGORITHM=HS256
+ ACCESS_TOKEN_EXPIRE_MINUTES=480
+ BOOTSTRAP_ADMIN_USERNAME=admin
+ BOOTSTRAP_ADMIN_EMAIL=admin@example.com
+ BOOTSTRAP_ADMIN_PASSWORD=choose-a-strong-password
+ SEED_DEMO_MACHINES=true
+ CORS_ORIGINS=http://localhost:5173,http://localhost:8080
+ MQTT_ENABLED=true
+ MQTT_HOST=mosquitto
+ MQTT_PORT=1883
+ MQTT_USERNAME=
+ MQTT_PASSWORD=
+ MQTT_TOPIC_PREFIX=predictivex
+ INGEST_API_KEY=replace-with-a-device-api-key
+ MODELS_DIR=models
+ RUL_BACKEND=forest
+ FRAME_SECONDS=2
+ HOURS_PER_FRAME=0.5
+ READING_RETENTION_DAYS=7
+ PREDICTION_RETENTION_DAYS=30
+ SIM_API_URL=http://backend:8000
+ SIM_API_USERNAME=admin
+ SIM_API_PASSWORD=choose-a-strong-password
+ SIM_INTERVAL_SECONDS=2
+ VITE_API_URL=http://localhost:8000
+
+
+
+
+4. User Model (backend/app/models/user.py)
+ class UserRole(str, enum.Enum):
+     admin = "admin" # System Administrator
+     engineer = "engineer" # Maintenance Engineer
+
+ class User(Base):
+     __tablename__ = "users"
+
+     user_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+     username: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+     full_name: Mapped[str] = mapped_column(String(128), nullable=False, default="")
+     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
+     role: Mapped[str] = mapped_column(String(16), nullable=False,
+                                       default=UserRole.engineer.value)
+     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+     last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+     created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False,
+                                                  default=utcnow)
+     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False,
+                                                  default=utcnow, onupdate=utcnow)
+
+     __table_args__ = (Index("ix_users_role", "role"),)
+
+
+
+
+5. Password Hashing (security.py)
+ def hash_password(password: str) -> str:
+     # bcrypt only looks at the first 72 bytes; passwords are length-limited by the
+     # schemas.
+     return bcrypt.hashpw(password.encode("utf-8")[:72],
+                          bcrypt.gensalt()).decode("utf-8")
+
+ def verify_password(password: str, hashed: str) -> bool:
+     try:
+          return bcrypt.checkpw(password.encode("utf-8")[:72], hashed.encode("utf-8"))
+     except ValueError:
+          return False
+
+
+
+
+                                               49
+6. Login and JWT Generation (api/auth.py, security.py)
+ def _authenticate(db: Session, username: str, password: str) -> User:
+     key = username.lower()
+     if _throttled(key):
+         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                             "Too many failed attempts, try again later")
+     user = db.scalar(select(User).where(User.username == username))
+     if not user or not user.is_active or not verify_password(password,
+             user.hashed_password):
+         _FAILS[key].append(time.monotonic())
+         logger.warning("Failed login for %s", username)
+         raise HTTPException(status.HTTP_401_UNAUTHORIZED,
+                             "Incorrect username or password")
+     _FAILS.pop(key, None)
+     user.last_login_at = utcnow()
+     db.commit()
+     return user
+
+ @router.post("/login", response_model=TokenResponse)
+ def login(body: LoginRequest, db: Session = Depends(get_db)):
+     return _token_response(_authenticate(db, body.username, body.password))
+
+
+
+ def create_access_token(user_id: int, role: str,
+                         expires_minutes: int | None = None) -> tuple[str, int]:
+     s = get_settings()
+     minutes = expires_minutes or s.access_token_expire_minutes
+     now = datetime.now(timezone.utc)
+     payload = {"sub": str(user_id), "role": role, "iat": now,
+                "exp": now + timedelta(minutes=minutes)}
+     return jwt.encode(payload, s.jwt_secret, algorithm=s.jwt_algorithm), minutes * 60
+
+ def decode_token(token: str) -> dict | None:
+     s = get_settings()
+     try:
+          return jwt.decode(token, s.jwt_secret, algorithms=[s.jwt_algorithm])
+     except jwt.PyJWTError:
+          return None
+
+
+
+
+7. Create API (api/machines.py, api/maintenance.py)
+ @router.post("", response_model=MachineOut, status_code=201)
+ def create_machine(body: MachineCreate, db: Session = Depends(get_db),
+                      _: User = Depends(require_admin)):
+     data = body.model_dump(exclude={"sensor_types"})
+     machine = Machine(**data)
+     db.add(machine)
+     try:
+          db.flush()
+          for st in dict.fromkeys(body.sensor_types): # de-dupe, keep order
+              d = SENSOR_DEFAULTS[st]
+              db.add(Sensor(machine_id=machine.machine_id, sensor_type=st, unit=d["unit"],
+                             normal_min=d["normal_min"], normal_max=d["normal_max"]))
+          db.commit()
+     except IntegrityError:
+          db.rollback()
+          raise HTTPException(status.HTTP_409_CONFLICT,
+                               "A machine with this name already exists")
+     sensor_cache.invalidate()
+     return enrich_machines(db, [machine])[0]
+
+
+
+ @router.post("", response_model=MaintenanceOut, status_code=201)
+ def create_work_order(body: MaintenanceCreate, request: Request,
+                       db: Session = Depends(get_db),
+                       user: User = Depends(require_admin)):
+     machine = db.get(Machine, body.machine_id)
+     if not machine:
+         raise HTTPException(404, "Machine not found")
+     if body.assigned_to_id is not None:
+         _engineer_or_400(db, body.assigned_to_id)
+     prediction_id = body.prediction_id
+     alert = None
+     if body.alert_id is not None:
+         alert = db.get(Alert, body.alert_id)
+         if not alert or alert.machine_id != body.machine_id:
+             raise HTTPException(400, "alert_id does not belong to this machine")
+         prediction_id = prediction_id or alert.prediction_id
+     log = MaintenanceLog(machine_id=body.machine_id, user_id=user.user_id,
+
+
+
+
+                                             50
+                           assigned_to_id=body.assigned_to_id,
+                           prediction_id=prediction_id, action_type=body.action_type,
+ description=body.description,
+                           status=body.status, priority=body.priority,
+ scheduled_for=_utc(body.scheduled_for))
+     db.add(log)
+     if alert is not None and not alert.acknowledged:
+         alert.acknowledged, alert.acknowledged_by, alert.acknowledged_at = True,
+ user.user_id, utcnow()
+     db.flush()
+     _apply_machine_effects(request, db, log,
+                             previous_status=None if body.status == "scheduled" \
+                                 else "scheduled")
+     db.commit()
+     if alert is not None:
+         from ..services.alerts import alert_to_out
+         manager.publish({"type": "alert_update", "alert": alert_to_out(db,
+                 alert).model_dump(mode="json")})
+     if log.assigned_to_id and log.status in ACTIVE_WORK_ORDER:
+         _notify_assignment(db, log, machine)
+     logger.info("Work order %s (%s, %s) on machine %s created by %s, assigned to %s",
+                 log.log_id, log.action_type, log.priority,
+                 log.machine_id, user.username, log.assigned_to_id)
+     return to_out(db, [log])[0]
+
+
+
+
+8. Read API (api/machines.py)
+ @router.get("", response_model=list[MachineOut])
+ def list_machines(db: Session = Depends(get_db),
+                   user: User = Depends(get_current_user)):
+     q = select(Machine).order_by(Machine.machine_id)
+     if user.role == "engineer":
+         q = q.where(Machine.machine_id.in_(engineer_machine_ids(db, user)))
+     machines = db.scalars(q).all()
+     return enrich_machines(db, list(machines))
+
+
+
+
+9. Routes and Main Server File (backend/app/main.py)
+ for r in (auth.router, users.router, machines.router, sensors.router, readings.router,
+           predictions.router,
+           alerts.router, maintenance.router, dashboard.router, reports.router,
+ admin.router, notifications.router, ws.router):
+     app.include_router(r)
+
+
+
+ @asynccontextmanager
+ async def lifespan(app: FastAPI):
+     upgrade_to_head()
+     with database.SessionLocal() as db:
+         bootstrap_admin(db)
+         seed_demo_machines(db)
+
+     ws.manager.bind_loop(asyncio.get_running_loop())
+     registry = ModelRegistry(settings.models_path, settings.rul_backend)
+     registry.load()
+     pipeline = AnalysisPipeline(registry, publish=ws.manager.publish, settings=settings)
+     ingestion = IngestionService(settings, publish=ws.manager.publish,
+                                  analyzer=pipeline)
+     app.state.registry, app.state.pipeline, app.state.ingestion = registry, pipeline,
+ ingestion
+     ingestion.start()
+
+    app.state.mqtt = None
+    if settings.mqtt_enabled:
+        consumer = MQTTConsumer(ingestion, settings, publish_event=ws.manager.publish)
+        consumer.start()
+        app.state.mqtt = consumer
+
+    logger.info("PredictiveX started (env=%s)", settings.environment)
+    yield
+    if app.state.mqtt:
+        app.state.mqtt.stop()
+    ingestion.stop()
+    logger.info("PredictiveX stopped")
+
+
+
+
+                                             51
+10. React Login Component (frontend/src/pages/Login.jsx)
+ import { useState } from 'react'
+ import { useNavigate } from 'react-router-dom'
+ import { useAuth } from '../services/auth'
+
+ export default function Login() {
+   const { login } = useAuth()
+   const nav = useNavigate()
+   const [username, setUsername] = useState('')
+   const [password, setPassword] = useState('')
+   const [error, setError] = useState('')
+   const [busy, setBusy] = useState(false)
+
+   const submit = async (e) => {
+     e.preventDefault()
+     setBusy(true); setError('')
+     try { await login(username.trim(), password); nav('/',
+                                                       { replace: true }) } catch (err)
+ { setError(err.message) } finally { setBusy(false) }
+   }
+
+   return (
+     <div className="px-login">
+       <div className="px-card px-login-card">
+         <div className="d-flex align-items-center gap-3 mb-4">
+            <div className="px-brand-logo" style={{ width: 46, height: 46,
+                                                   fontSize: '1.5rem' }}><i className="bi bi-
+ activity" /></div>
+            <div>
+   // ... JSX form: username, password, error alert, Sign in button
+ }
+
+
+
+
+11. API Client, Live Updates and Dashboard (frontend/src)
+ export async function api(path, { method = 'GET', body, params, blob } = {}) {
+   const headers = {}
+   const token = getToken()
+   if (token) headers.Authorization = `Bearer ${token}`
+   if (body !== undefined) headers['Content-Type'] = 'application/json'
+   let res
+   try {
+     res = await fetch(`${API_BASE}${path}${qs(params)}`, { method, headers,
+             body: body !== undefined ? JSON.stringify(body) : undefined })
+   } catch {
+     throw new ApiError(0, 'Cannot reach the PredictiveX API. Is the backend running?')
+   }
+   if (res.status === 401 && !path.startsWith('/auth/login')) window.dispatchEvent(new
+ Event('px:unauthorized'))
+   if (!res.ok) {
+     let detail
+     try { detail = (await res.json()).detail } catch { /* not json */ }
+     throw new ApiError(res.status, messageFrom(detail, res.status), detail)
+   }
+   if (res.status === 204) return null
+   return blob ? res.blob() : res.json()
+ }
+
+
+
+     const connect = () => {
+       setConn('connecting')
+       ws = new WebSocket(WS_URL)
+       ws.onopen = () => { ws.send(JSON.stringify({ type: 'auth', token })) }
+       ws.onmessage = (ev) => {
+         let m; try { m = JSON.parse(ev.data) } catch { return }
+         if (m.type === 'hello') { retry = 0; setConn('open'); lastMsg.current =
+ Date.now() }
+         else handle(m)
+       }
+       ws.onclose = () => {
+         setConn('closed')
+         if (!closed) { retry += 1; timer = setTimeout(connect, Math.min(10000,
+                 500 * 2 ** retry)) }
+       }
+       ws.onerror = () => ws.close()
+     }
+     connect()
+     ping = setInterval(() => { if (ws && ws.readyState === 1) ws.send('ping') }, 20000)
+
+
+
+
+                                             52
+12. REST API Request and Response Examples
+Requests and responses from the running system (token and password masked):
+ POST /auth/login
+ Content-Type: application/json
+
+ { "username": "admin", "password": "********" }
+
+
+
+ 200 OK
+ {
+   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+   "token_type": "bearer",
+   "expires_in": 28800,
+   "user": { "user_id": 1, "username": "admin", "role": "admin",
+             "full_name": "System Administrator" }
+ }
+
+
+
+ POST /ingest/readings
+ X-API-Key: <device key>
+ Content-Type: application/json
+
+ [ { "machine_id": 1, "sensor_type": "vibration", "value": 0.31,
+     "timestamp": "2026-10-15T17:21:52.395Z" },
+   { "machine_id": 1, "sensor_type": "temperature", "value": 61.4,
+     "timestamp": "2026-10-15T17:21:52.395Z" } ]
+
+
+
+ 200 OK
+ { "accepted": 2, "rejected": 0 }
+
+
+
+
+                                             53
+

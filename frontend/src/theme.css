@@ -89,10 +89,11 @@ body { background: var(--px-bg); color: var(--px-text); }
 .px-badge.CRITICAL { background: var(--risk-critical); }
 .px-badge.none { background: #d9d2c5; color: #4b453b; }
 .px-badge.soft { background: var(--px-accent-soft); color: var(--px-accent-dark); }
-.px-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: #b8b0a2; }
+.px-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; background: #b8b0a2; }
 .px-dot.on { background: var(--risk-low); box-shadow: 0 0 0 0 rgba(43,138,62,.5); animation: px-pulse 2s infinite; }
 .px-dot.warn { background: var(--risk-medium); }
 .px-dot.off { background: var(--risk-critical); }
+.px-eng-topbar .px-dot { margin-right: .3rem; }
 @keyframes px-pulse { 70% { box-shadow: 0 0 0 7px rgba(43,138,62,0); } 100% { box-shadow: 0 0 0 0 rgba(43,138,62,0); } }
 .px-live { display: inline-flex; align-items: center; gap: .45rem; font-size: .78rem; font-weight: 700; letter-spacing: .06em; padding: .25rem .65rem; border-radius: 999px; background: #eaf6ec; color: var(--risk-low); }
 .px-live.off { background: #fbeaea; color: var(--risk-critical); }

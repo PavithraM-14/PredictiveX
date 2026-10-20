@@ -1,0 +1,76 @@
+﻿
+== Accounts ==
+  [PASS] admin + 3 engineer logins work
+
+== Clean slate ==
+  [PASS] engineer A has no machines and no work orders
+  [PASS] engineer B has no machines and no work orders
+  [PASS] engineer C has no machines and no work orders
+
+== Admin creates + assigns work orders (live push) ==
+  [PASS] admin creates a work order for A
+  [PASS] work order carries priority, due date, assignee name
+  [PASS] live push reaches the assigned engineer only
+
+== Rules an engineer must not break ==
+  [PASS] engineer cannot create work orders (403)
+  [PASS] cannot assign a work order to an admin (400)
+  [PASS] engineer cannot edit priority/assignee (403)
+  [PASS] engineer cannot cancel (409)
+  [PASS] engineer cannot complete without starting (409)
+  [PASS] B cannot touch A's work order (403)
+
+== Isolation per engineer ==
+  [PASS] A: sees exactly its machines
+  [PASS] A: active work orders are exactly its own
+  [PASS] A: history contains only jobs assigned to it
+  [PASS] A: dashboard counts only its machines
+  [PASS] A: alerts only from its machines
+  [PASS] A: other machines forbidden (detail, sensors, alerts, prediction, explanation)
+  [PASS] A: admin-only endpoints return 403
+  [PASS] B: sees exactly its machines
+  [PASS] B: active work orders are exactly its own
+  [PASS] B: history contains only jobs assigned to it
+  [PASS] B: dashboard counts only its machines
+  [PASS] B: alerts only from its machines
+  [PASS] B: other machines forbidden (detail, sensors, alerts, prediction, explanation)
+  [PASS] B: admin-only endpoints return 403
+  [PASS] C: sees exactly its machines
+  [PASS] C: active work orders are exactly its own
+  [PASS] C: history contains only jobs assigned to it
+  [PASS] C: dashboard counts only its machines
+  [PASS] C: alerts only from its machines
+  [PASS] C: other machines forbidden (detail, sensors, alerts, prediction, explanation)
+  [PASS] C: admin-only endpoints return 403
+  [PASS] A cannot acknowledge / read an alert on B's machine
+
+== Notifications ==
+  [PASS] A: notified about its work order(s)
+  [PASS] B: notified about its work order(s)
+  [PASS] C: notified about its work order(s)
+  [PASS] A cannot mark B's notification (404)
+  [PASS] read-all clears A's unread count
+
+== Work-order lifecycle (A) ==
+  [PASS] A starts the work order (started_at set)
+  [PASS] machine goes to 'maintenance' while in progress
+  [PASS] A completes with notes
+  [PASS] machine back to 'active'; A's access ends
+  [PASS] A cannot reopen a completed work order (409)
+  [PASS] A keeps the completed job + notes in history
+  [PASS] A can no longer open that machine (403)
+  [PASS] B does not see A's job
+
+== Unassigned + reassigned work orders ==
+  [PASS] unassigned work order is visible to no engineer
+  [PASS] admin sees it with 0 engineers and 1 open order
+  [PASS] assigning it gives B access
+  [PASS] reassigning moves access B -> C
+  [PASS] C was notified of the reassignment
+  [PASS] admin can filter work orders by engineer
+
+== Reports / ROI (admin) ==
+  [PASS] ROI separates measured from estimate
+  [PASS] ROI counts the completed work order
+
+56/56 checks passed

@@ -1,0 +1,11 @@
+stateDiagram-v2
+  direction LR
+  [*] --> ToDo : admin creates
+  ToDo --> InProgress : engineer starts
+  InProgress --> Completed : engineer completes
+  ToDo --> Cancelled : admin cancels
+  InProgress --> Cancelled : admin cancels
+  Completed --> [*]
+  Cancelled --> [*]
+  ToDo : To do
+  InProgress : In progress

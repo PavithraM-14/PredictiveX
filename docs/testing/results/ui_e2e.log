@@ -1,0 +1,30 @@
+[PASS] UI-01 Login page loads
+[PASS] UI-02 Wrong password is rejected with a clear message
+[PASS] UI-03 Admin signs in and sees the full dashboard
+[PASS] UI-04 Dashboard shows live machine status, risk and sensor charts
+[PASS] UI-05 Machines list shows registered equipment
+[PASS] UI-06 Add-machine form offers dropdowns for type and factory location
+[PASS] UI-07 Installation date accepts only a valid 4-digit year, not in the future
+[PASS] UI-08 Adding a machine asks for confirmation (in-app dialog)
+[PASS] UI-09 Deleting a machine asks for confirmation, Cancel keeps it
+[PASS] UI-10 Work-order form: clear due date/time with quick presets
+[PASS] UI-11 Admin creates a work order and assigns it to an engineer
+[PASS] UI-12 Engineer signs in and gets the mobile-first engineer app
+[PASS] UI-13 Engineer is notified about the assigned work order
+[PASS] UI-14 Engineer sees the assigned work order with a Start button
+[PASS] UI-15 Engineer starts the work order (status -> In progress)
+[PASS] UI-16 Engineer completes the work order with notes
+[PASS] UI-17 Engineer cannot open admin pages by typing the URL
+[PASS] UI-18 Admin sees the completed job and the engineer's notes
+[PASS] UI-19 Cancelling a work order asks for confirmation
+[PASS] UI-20 Alerts page lists alerts with severity and status
+[PASS] UI-21 Explainable alert shows contributing factors and recommended action
+[PASS] UI-22 Predictions page renders risk / RUL
+[PASS] UI-23 Reports page with honest cost / ROI panel
+[PASS] UI-24 User management lists roles
+[PASS] UI-25 Settings shows model benchmark results
+[PASS] UI-26 Sign out and protected-route redirect
+[PASS] UI-27 Responsive: admin dashboard on a tablet
+[PASS] UI-28 Responsive: admin dashboard on a phone
+
+28/28 UI test cases passed

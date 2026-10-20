@@ -1,0 +1,24 @@
+flowchart LR
+  S(["Start: frame<br/>analysed"]) --> A["Compute anomaly,<br/>RUL and deviation<br/>risks"]
+  A --> B["score = weighted<br/>mean<br/>(0.50, 0.35, 0.15)"]
+  B --> C{"score<br/>>= 0.80 ?"}
+  C -- "Yes" --> L4["CRITICAL"]
+  C -- "No" --> D{"score<br/>>= 0.55 ?"}
+  D -- "Yes" --> L3["HIGH"]
+  D -- "No" --> E{"score<br/>>= 0.30 ?"}
+  E -- "Yes" --> L2["MEDIUM"]
+  E -- "No" --> L1["LOW"]
+  L4 --> F{"RUL short and<br/>corroborated ?"}
+  L3 --> F
+  L2 --> F
+  L1 --> F
+  F -- "Yes" --> G["Raise to the<br/>safety minimum<br/>(24 h CRITICAL,<br/>72 h HIGH)"]
+  F -- "No" --> H["Keep the level"]
+  G --> Z(["End"])
+  H --> Z
+  style S fill:#e6f2e6,stroke:#1a1a1a
+  style Z fill:#f2e6e6,stroke:#1a1a1a
+  style L4 fill:#f7c9c9,stroke:#1a1a1a
+  style L3 fill:#fbdcc2,stroke:#1a1a1a
+  style L2 fill:#fff1b8,stroke:#1a1a1a
+  style L1 fill:#cfeccf,stroke:#1a1a1a

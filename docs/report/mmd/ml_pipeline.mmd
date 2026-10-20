@@ -1,0 +1,13 @@
+flowchart TB
+  A["Sensor frame<br/>6 sensors, one sampling window"] --> B["Cleaning<br/>spike filter, forward fill"]
+  B --> C["Scaling to each sensor's normal range"]
+  C --> D["Rolling features (24)<br/>value, mean, std, rate of change"]
+  C --> E["Window features (30)<br/>last, mean, std, slope, max<br/>over the last 30 frames"]
+  D --> F["Isolation Forest<br/>anomaly score 0..1, severity"]
+  E --> G["Random Forest<br/>RUL in hours + confidence"]
+  D --> H["SHAP TreeExplainer<br/>share of each sensor"]
+  F --> I["Risk engine<br/>weighted anomaly, RUL, deviation<br/>LOW / MEDIUM / HIGH / CRITICAL"]
+  G --> I
+  I --> J["Recommendation rules and alert engine<br/>(persistence, cool-down, severity)"]
+  H --> J
+  J --> K["Alert with explanation<br/>and work-order suggestion"]

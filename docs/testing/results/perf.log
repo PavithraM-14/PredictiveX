@@ -1,0 +1,97 @@
+{
+  "api": "http://localhost:8000",
+  "when": "2026-10-15T23:05:41",
+  "login_ms": 229.4,
+  "endpoints": {
+    "GET /machines": {
+      "n": 40,
+      "mean_ms": 42.1,
+      "p50_ms": 41.2,
+      "p95_ms": 50.3,
+      "max_ms": 56.8
+    },
+    "GET /dashboard/summary": {
+      "n": 40,
+      "mean_ms": 46.9,
+      "p50_ms": 45.1,
+      "p95_ms": 58.9,
+      "max_ms": 77.7
+    },
+    "GET /alerts": {
+      "n": 40,
+      "mean_ms": 16.4,
+      "p50_ms": 11.8,
+      "p95_ms": 44.7,
+      "max_ms": 55.6
+    },
+    "GET /machines/{id}/readings (10 min)": {
+      "n": 40,
+      "mean_ms": 11.9,
+      "p50_ms": 11.6,
+      "p95_ms": 16.4,
+      "max_ms": 17.1
+    },
+    "GET /reports/roi": {
+      "n": 40,
+      "mean_ms": 10.8,
+      "p50_ms": 9.9,
+      "p95_ms": 14.1,
+      "max_ms": 23.1
+    },
+    "GET /maintenance/history": {
+      "n": 40,
+      "mean_ms": 9.9,
+      "p50_ms": 9.7,
+      "p95_ms": 12.7,
+      "max_ms": 16.2
+    }
+  },
+  "concurrency": {
+    "users": 20,
+    "requests": 200,
+    "wall_s": 8.36,
+    "req_per_s": 23.9,
+    "n": 200,
+    "mean_ms": 197.0,
+    "p50_ms": 192.5,
+    "p95_ms": 307.0,
+    "max_ms": 391.0
+  },
+  "ingestion": {
+    "batches": 150,
+    "readings": 900,
+    "wall_s": 7.63,
+    "readings_per_s": 117.9,
+    "n": 150,
+    "mean_ms": 45.9,
+    "p50_ms": 45.1,
+    "p95_ms": 51.5,
+    "max_ms": 70.5
+  },
+  "reading_to_dashboard": {
+    "n": 40,
+    "mean_ms": 56.3,
+    "p50_ms": 54.7,
+    "p95_ms": 68.0,
+    "max_ms": 76.3
+  },
+  "health": {
+    "status": "ok",
+    "app": "PredictiveX",
+    "mqtt": {
+      "enabled": true,
+      "connected": true
+    },
+    "websocket_clients": 0,
+    "models_ready": true,
+    "ingestion": {
+      "received": 13917,
+      "stored": 13552,
+      "rejected_unknown": 307,
+      "dropped_inactive": 30,
+      "dropped_queue_full": 0,
+      "frames": 1432,
+      "errors": 0
+    }
+  }
+}

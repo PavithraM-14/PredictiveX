@@ -1,0 +1,254 @@
+[
+  {
+    "id": "UI-01",
+    "module": "Authentication",
+    "title": "Login page loads",
+    "status": "PASS",
+    "detail": "Login page shows username, password and Sign in",
+    "screenshot": "UI-01_login_page.png",
+    "seconds": 2.7
+  },
+  {
+    "id": "UI-02",
+    "module": "Authentication",
+    "title": "Wrong password is rejected with a clear message",
+    "status": "PASS",
+    "detail": "Error 'Incorrect username or password' shown, still on /login",
+    "screenshot": "UI-02_login_wrong_password.png",
+    "seconds": 1.3
+  },
+  {
+    "id": "UI-03",
+    "module": "Authentication / RBAC",
+    "title": "Admin signs in and sees the full dashboard",
+    "status": "PASS",
+    "detail": "Admin signs in; full admin menu visible (8 modules)",
+    "screenshot": "UI-03_admin_dashboard.png",
+    "seconds": 3.0
+  },
+  {
+    "id": "UI-04",
+    "module": "Dashboard",
+    "title": "Dashboard shows live machine status, risk and sensor charts",
+    "status": "PASS",
+    "detail": "5 machine(s) Online, risk badges and live sensor charts rendered",
+    "screenshot": "UI-04_dashboard_live_data.png",
+    "seconds": 0.8
+  },
+  {
+    "id": "UI-05",
+    "module": "Machines",
+    "title": "Machines list shows registered equipment",
+    "status": "PASS",
+    "detail": "5 machines listed with type, location, status, risk, last reading",
+    "screenshot": "UI-05_machines_list.png",
+    "seconds": 2.8
+  },
+  {
+    "id": "UI-06",
+    "module": "Machines",
+    "title": "Add-machine form offers dropdowns for type and factory location",
+    "status": "PASS",
+    "detail": "Machine type dropdown (11 options) and location dropdown grouped by 3 plants",
+    "screenshot": "UI-06_add_machine_form.png",
+    "seconds": 0.8
+  },
+  {
+    "id": "UI-07",
+    "module": "Machines",
+    "title": "Installation date accepts only a valid 4-digit year, not in the future",
+    "status": "PASS",
+    "detail": "6-digit year '202222' becomes 2022; a future date shows an error and disables the button",
+    "screenshot": "UI-07_installation_date_validation.png",
+    "seconds": 1.5
+  },
+  {
+    "id": "UI-08",
+    "module": "Machines",
+    "title": "Adding a machine asks for confirmation (in-app dialog)",
+    "status": "PASS",
+    "detail": "In-app confirmation names the machine; Cancel creates nothing",
+    "screenshot": "UI-08_add_machine_confirmation.png",
+    "seconds": 1.2
+  },
+  {
+    "id": "UI-09",
+    "module": "Machines",
+    "title": "Deleting a machine asks for confirmation, Cancel keeps it",
+    "status": "PASS",
+    "detail": "Delete asks inside the app (no browser pop-up); Cancel keeps the machine",
+    "screenshot": "UI-09_delete_machine_confirmation.png",
+    "seconds": 1.1
+  },
+  {
+    "id": "UI-10",
+    "module": "Work orders",
+    "title": "Work-order form: clear due date/time with quick presets",
+    "status": "PASS",
+    "detail": "Due date + 24 h time dropdown + presets (In 4 hours|Tomorrow 09:00|In 3 days|Next week); summary '16 Oct 2026, 03:30'",
+    "screenshot": "UI-10_work_order_form.png",
+    "seconds": 2.8
+  },
+  {
+    "id": "UI-11",
+    "module": "Work orders",
+    "title": "Admin creates a work order and assigns it to an engineer",
+    "status": "PASS",
+    "detail": "Created and assigned: 40 MEDIUM Pump #02 Inspection UI test: inspect pump bearing and lubricate John Smith 16 Oct 2026, 03:30 To do ",
+    "screenshot": "UI-11_work_order_created_assigned.png",
+    "seconds": 1.0
+  },
+  {
+    "id": "UI-12",
+    "module": "Engineer app / RBAC",
+    "title": "Engineer signs in and gets the mobile-first engineer app",
+    "status": "PASS",
+    "detail": "Mobile engineer app: bottom tab bar (Home, Work orders, Machines, Alerts); no admin modules",
+    "screenshot": "UI-12_engineer_home_mobile.png",
+    "seconds": 2.9
+  },
+  {
+    "id": "UI-13",
+    "module": "Notifications",
+    "title": "Engineer is notified about the assigned work order",
+    "status": "PASS",
+    "detail": "Notification about the new work order is listed in the bell panel",
+    "screenshot": "UI-13_engineer_notification.png",
+    "seconds": 0.8
+  },
+  {
+    "id": "UI-14",
+    "module": "Work orders",
+    "title": "Engineer sees the assigned work order with a Start button",
+    "status": "PASS",
+    "detail": "Engineer sees only the assigned job (priority, due date, instructions) with a Start work button",
+    "screenshot": "UI-14_engineer_work_order.png",
+    "seconds": 3.3
+  },
+  {
+    "id": "UI-15",
+    "module": "Work orders",
+    "title": "Engineer starts the work order (status -> In progress)",
+    "status": "PASS",
+    "detail": "After Start work the job is In progress and shows a Complete button",
+    "screenshot": "UI-15_engineer_in_progress.png",
+    "seconds": 1.0
+  },
+  {
+    "id": "UI-16",
+    "module": "Work orders",
+    "title": "Engineer completes the work order with notes",
+    "status": "PASS",
+    "detail": "Completion notes captured; job moves to history as Completed",
+    "screenshot": "UI-16_engineer_complete_dialog.png",
+    "seconds": 4.6
+  },
+  {
+    "id": "UI-17",
+    "module": "RBAC",
+    "title": "Engineer cannot open admin pages by typing the URL",
+    "status": "PASS",
+    "detail": "Direct URL /users redirected to / - admin page not shown",
+    "screenshot": "UI-17_engineer_blocked_from_admin_pages.png",
+    "seconds": 2.7
+  },
+  {
+    "id": "UI-18",
+    "module": "Work orders",
+    "title": "Admin sees the completed job and the engineer's notes",
+    "status": "PASS",
+    "detail": "Admin sees the engineer's result: 40 MEDIUM Pump #02 Inspection UI test: inspect pump bearing and lubricate Bearing re-greased, vibration back to normal (",
+    "screenshot": "UI-18_admin_sees_completed_job.png",
+    "seconds": 3.3
+  },
+  {
+    "id": "UI-19",
+    "module": "Work orders",
+    "title": "Cancelling a work order asks for confirmation",
+    "status": "PASS",
+    "detail": "Cancelling asks first, then the job shows as Cancelled",
+    "screenshot": "UI-19_cancel_work_order_confirmation.png",
+    "seconds": 1.4
+  },
+  {
+    "id": "UI-20",
+    "module": "Alerts",
+    "title": "Alerts page lists alerts with severity and status",
+    "status": "PASS",
+    "detail": "51 alerts with severity, machine, type, message and status",
+    "screenshot": "UI-20_alerts_list.png",
+    "seconds": 3.2
+  },
+  {
+    "id": "UI-21",
+    "module": "Explainable AI",
+    "title": "Explainable alert shows contributing factors and recommended action",
+    "status": "PASS",
+    "detail": "Alert explanation: contributing sensors (SHAP), predicted RUL and recommended action",
+    "screenshot": "UI-21_explainable_alert.png",
+    "seconds": 3.8
+  },
+  {
+    "id": "UI-22",
+    "module": "Predictions",
+    "title": "Predictions page renders risk / RUL",
+    "status": "PASS",
+    "detail": "Predictions page: risk and RUL per machine over time",
+    "screenshot": "UI-22_predictions.png",
+    "seconds": 3.7
+  },
+  {
+    "id": "UI-23",
+    "module": "Reports",
+    "title": "Reports page with honest cost / ROI panel",
+    "status": "PASS",
+    "detail": "Reports with cost / ROI panel (measured vs assumption-based estimate)",
+    "screenshot": "UI-23_reports_roi.png",
+    "seconds": 4.7
+  },
+  {
+    "id": "UI-24",
+    "module": "Users / RBAC",
+    "title": "User management lists roles",
+    "status": "PASS",
+    "detail": "User management lists administrators and maintenance engineers",
+    "screenshot": "UI-24_users.png",
+    "seconds": 3.2
+  },
+  {
+    "id": "UI-25",
+    "module": "Model evaluation",
+    "title": "Settings shows model benchmark results",
+    "status": "PASS",
+    "detail": "Settings shows model benchmarks on real data (NASA C-MAPSS, MetroPT-3)",
+    "screenshot": "UI-25_settings_benchmarks.png",
+    "seconds": 3.6
+  },
+  {
+    "id": "UI-26",
+    "module": "Authentication",
+    "title": "Sign out and protected-route redirect",
+    "status": "PASS",
+    "detail": "Sign out returns to login; protected URL redirects to /login",
+    "screenshot": "UI-26_signed_out_redirect.png",
+    "seconds": 5.0
+  },
+  {
+    "id": "UI-27",
+    "module": "Responsive layout",
+    "title": "Responsive: admin dashboard on a tablet",
+    "status": "PASS",
+    "detail": "Admin dashboard fits a 768 px tablet without horizontal page scroll",
+    "screenshot": "UI-27_admin_tablet.png",
+    "seconds": 0.8
+  },
+  {
+    "id": "UI-28",
+    "module": "Responsive layout",
+    "title": "Responsive: admin dashboard on a phone",
+    "status": "PASS",
+    "detail": "Admin dashboard fits a 390 px phone without horizontal page scroll",
+    "screenshot": "UI-28_admin_phone.png",
+    "seconds": 0.7
+  }
+]
